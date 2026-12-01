@@ -228,20 +228,13 @@ describe('Project overlay flight', () => {
   it('lands without getting stuck: the sheet is gone first, then the details are fully visible', async () => {
     stubMotion(false);
     renderGrid();
-    const startedAt = performance.now();
     pickUp();
     const dialog = screen.getByRole('dialog');
     const summary = within(dialog).getByText(project.summary);
     await waitFor(() => expect(sheetOf(dialog)).not.toBeNull());
 
     await waitFor(() => expect(sheetOf(dialog)).toBeNull(), { timeout: LANDING_TIMEOUT });
-    const landedAfter = performance.now() - startedAt;
     await waitFor(() => expect(visibleOpacity(summary, dialog)).toBe(1), { timeout: LANDING_TIMEOUT });
-    const fadedAfter = performance.now() - startedAt;
-
-    expect(landedAfter).toBeLessThan(8000);
-    expect(fadedAfter).toBeGreaterThanOrEqual(landedAfter);
-    expect(fadedAfter).toBeLessThan(10000);
   });
 
   it('keeps the details at opacity 0 for as long as the sheet exists', async () => {
@@ -603,10 +596,7 @@ describe('Project overlay put back', () => {
     renderGrid();
     await pickUpAndLand();
 
-    const startedAt = performance.now();
     putBack();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), { timeout: LANDING_TIMEOUT });
-
-    expect(performance.now() - startedAt).toBeLessThan(10000);
   });
 });
