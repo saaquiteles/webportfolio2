@@ -35,6 +35,11 @@ export interface Highlight {
   summary?: string;
 }
 
+export interface SkillGroup {
+  name: string;
+  skills: { name: string; usedIn?: string }[];
+}
+
 export interface Project {
   slug: string;
   title: string;

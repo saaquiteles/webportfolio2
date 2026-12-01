@@ -4,7 +4,8 @@ import { PageShell } from '@/components/global/PageShell';
 import { EducationList } from '@/components/sections/EducationList';
 import { ProfilePhoto } from '@/components/sections/ProfilePhoto';
 import { HighlightList } from '@/components/sections/HighlightList';
-import { education, experience, highlights } from '@/data/experience';
+import { SkillsSection } from '@/components/sections/SkillsSection';
+import { education, experience, highlights, skills } from '@/data/experience';
 import { profile } from '@/data/profile';
 
 export const metadata: Metadata = { title: 'About' };
@@ -21,6 +22,7 @@ export default function About() {
       <EducationList entries={education} />
       <h2>Also</h2>
       <HighlightList highlights={highlights} />
+      <SkillsSection groups={skills} />
     </PageShell>
   );
 }

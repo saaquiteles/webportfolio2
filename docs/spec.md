@@ -39,6 +39,8 @@ MDX frontmatter, project: `title`, `slug`, `summary`, `date`, `tags`. Blog post:
 
 `Experience` (in `src/data/experience.ts`): `role`, `org`, `start`, `end?`, `summary`. The same file holds `Education` (`degree`, `school`, `start`, `end?`) and `Highlight` (`title`, `org`, `date`, `summary?`).
 
+`SkillGroup` (in `src/data/experience.ts`, list `skills`): `name`, `skills: { name: string; usedIn?: string }[]`. The list order is the display order. Every skill and note is confirmed by the human (ADR 0029).
+
 `Profile` (in `src/data/profile.ts`): `name`, `headline`, `tagline`, `intro`, `email`, `links: { linkedin, github }`, `photo?: { src, alt }`. Everything in it is public.
 
 Dates in data and frontmatter are `YYYY-MM` strings (ADR 0011). Shared types live in `src/lib/types.ts`.

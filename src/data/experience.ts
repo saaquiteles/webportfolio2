@@ -1,4 +1,4 @@
-import type { Education, Experience, Highlight } from '@/lib/types';
+import type { Education, Experience, Highlight, SkillGroup } from '@/lib/types';
 
 export const experience: Experience[] = [
   {
@@ -39,5 +39,77 @@ export const highlights: Highlight[] = [
     date: '2024-11',
     summary:
       'Site visits in Nagoya, Osaka and Kyoto on automation and sensing technologies, and seminars on robotics and smart manufacturing.',
+  },
+];
+
+const VERTERE = 'Programmer/Analyst, Vertere Global Solutions';
+const CARD_GAME = '3D Card Game';
+const COCKATIELS = 'A Vision System That Tells Cockatiels Apart';
+const THIS_SITE = 'This portfolio';
+
+export const skills: SkillGroup[] = [
+  {
+    name: 'Back end',
+    skills: [
+      { name: 'Java', usedIn: VERTERE },
+      { name: 'Spring Boot', usedIn: VERTERE },
+      { name: 'Thymeleaf', usedIn: VERTERE },
+      { name: 'REST APIs' },
+      { name: 'DTO patterns' },
+      { name: 'API integration' },
+      { name: 'Node.js' },
+      { name: 'Express.js' },
+      { name: 'MongoDB' },
+      { name: 'PostgreSQL' },
+    ],
+  },
+  {
+    name: 'Front end and 3D',
+    skills: [
+      { name: 'JavaScript' },
+      { name: 'TypeScript' },
+      { name: 'React (JSX)', usedIn: VERTERE },
+      { name: 'Next.js', usedIn: THIS_SITE },
+      { name: 'Tailwind CSS', usedIn: THIS_SITE },
+      { name: 'React Three Fiber', usedIn: CARD_GAME },
+      { name: 'GSAP', usedIn: CARD_GAME },
+    ],
+  },
+  {
+    name: 'Data and vision',
+    skills: [
+      { name: 'Python', usedIn: COCKATIELS },
+      { name: 'OpenCV', usedIn: COCKATIELS },
+      { name: 'Basic data handling' },
+      { name: 'Data validation' },
+      { name: 'Structured data processing' },
+      { name: 'PyTorch', usedIn: COCKATIELS },
+    ],
+  },
+  {
+    name: 'Testing and practice',
+    skills: [
+      { name: 'JUnit', usedIn: VERTERE },
+      { name: 'Mockito', usedIn: VERTERE },
+      { name: 'Unit testing' },
+      { name: 'SDLC' },
+      { name: 'STLC' },
+      { name: 'Test-first development', usedIn: THIS_SITE },
+      { name: 'Agentic workflow with Claude Code' },
+    ],
+  },
+  {
+    name: 'Systems and tools',
+    skills: [
+      { name: 'Linux' },
+      { name: 'Git' },
+      { name: 'GitHub' },
+      { name: 'Postman' },
+      { name: 'Visual Studio Code' },
+      { name: 'Docker' },
+      { name: 'Microsoft Office' },
+      { name: 'Raspberry Pi', usedIn: COCKATIELS },
+      { name: 'UNIX administration' },
+    ],
   },
 ];

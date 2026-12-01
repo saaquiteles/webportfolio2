@@ -112,6 +112,17 @@ On About the Experience entries are documents in a manila folder (`ExperienceFol
 - **Reduced motion.** Starts open; the toggle opens and closes at once (the cover appears or goes at once, the documents stay put); a forward document is lifted at once with no spring. Turning reduced motion on during a transition jumps to the end state. **No layout, or a zero-size document:** opens and closes at once. **No entries:** nothing is rendered. **One entry:** works, and no other document steps back.
 - Files: `ExperienceFolder` (the folder, its cover and its documents), `ExperienceDocument` (the document's text), `Elevation` (the lift), `useHydrated` (a hook that is true only after hydration), and `pickupFlight.ts` (`hasSize`, `clamp01`), in `src/components/animations/` and `src/components/sections/`.
 
+## Skills stickers (S8 chunk 2, ADR 0029)
+On About, after "Also", an `h2` "Skills" holds five skill groups (an `h3` each: Back end, Front end and 3D, Data and vision, Testing and practice, Systems and tools). Each skill is a sticker. The list is `skills` in `src/data/experience.ts`; its order is the display order, and every skill and note was confirmed by the human.
+- **What the visitor sees.** A sticker is a white `surface` label with a 2 px ink border, rounded corners, a soft shadow and a slight tilt (1 to 2 degrees, fixed by its position in the group, never random). A skill with a "used in" note is a sticker you can choose; choosing it shows the note on the group's note line, under the stickers. With motion allowed the sticker also peels up, turns to a second fixed angle (3 to 4 degrees away) and presses back with one corner still lifted (a small folded flap at the bottom right). Choosing it again, or another sticker in the group, re-sticks it flat. Only one is chosen per group.
+- **Without JavaScript.** Each noted sticker is a native `details` with a `summary`, so choosing it opens its note with no JavaScript (Enter and Space work). The `name` attribute keeps one open per group in current browsers; a small click handler does the same for older ones. A chosen sticker is shown by CSS alone (a tomato border on `paper`). A skill with no note is a plain sticker: no disclosure, no control (never a dead control). The static HTML is the finished state (ADR 0023): the same elements before and after hydration.
+- **No layout shift.** The note is placed on the group's note line, which has space reserved (two lines at 360 px), so choosing a sticker moves nothing. A long skill name wraps inside its sticker.
+- **Motion (after hydration, motion allowed).** Springs 260/21 for the peel, the turn and the re-stick, 520/20 for the press back; the hover lift (fine pointer only) is `Elevation`'s spring. The turn starts 0.12 s and the press 0.27 s after the choice. Transforms and opacity only: the sticker's translate, scale and rotate, and the corner's scale (0 at rest; the corner is present in every state, so no node is added or removed). Measured in jsdom with real timers: a choice settles at about 0.7 s and re-sticking at about 0.45 s; the human tunes them in the browser.
+- **Reduced motion:** no lift, peel or turn; the note still appears and the chosen look still shows. **Touch:** no hover lift; a tap still chooses. **Keyboard:** each noted sticker is reachable with Tab and has the standard focus ring; the hover lift does not follow keyboard focus (the ring is the cue). **Empty group:** not rendered. **No skills:** no Skills heading.
+- **Not the project tags.** Project tags (see "Project cards") are small, flat, square-cornered mono labels with a 1 px border. Stickers are bigger (44 px tall), sans, semibold, rounded, shadowed and tilted, and they can be chosen. Do not style one like the other. The only new visible words are the skill names, the notes and the "Skills" heading (the group names are the plan's).
+- **Colours.** Tokens only. Text: ink on `surface` 17.14, ink on `paper` (a chosen sticker) 15.79, the note in `muted` on `paper` 6.85 (the rows above). The tomato chosen border is a graphic (needs 3): tomato on `paper` 4.92.
+- Files: `SkillsSection` (the heading and the empty case), `SkillStickers` (the groups, the markup and the motion), `Elevation`, `useHydrated`, `useReducedMotion` and `useFinePointer`, in `src/components/sections/` and `src/components/animations/`; data in `src/data/experience.ts`.
+
 ## About photo
 The profile photo is a taped print: a `surface` frame with `border-2`, a slight `rotate-1` and tape on top. The file and its alt text are the ones the human approved.
 
@@ -142,6 +153,11 @@ Built (S8 chunk 1, physical interactions part 2; described under "Experience fol
 |---|---|
 | Experience folder | `ExperienceFolder`: the cover tips back from its top edge, the documents slide out of a pile, and Bring forward lifts one document. Open and static without JavaScript, before hydration and with reduced motion. |
 
+Built (S8 chunk 2; described under "Skills stickers" above):
+| Piece | What it does |
+|---|---|
+| Skills stickers | `SkillStickers`: a chosen sticker peels, turns and presses back with one corner lifted; hover lifts it on a fine pointer. Native `details`, so choosing works without JavaScript; no motion under reduced motion. |
+
 Not built yet (see "Next motion story" in `docs/follow-ups.md`):
 | Piece | Plan |
 |---|---|
@@ -156,9 +172,9 @@ All `framer-motion` code lives in wrappers under `src/components/animations/` (`
 ## Fallbacks
 | Situation | Behaviour |
 |---|---|
-| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the arrow is fully drawn, the headline is in place, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. The Experience folder starts open, and its toggle and Bring forward work at once with no motion. |
+| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the arrow is fully drawn, the headline is in place, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. The Experience folder starts open, and its toggle and Bring forward work at once with no motion. Skills stickers do not lift, peel or turn, and the note still appears. |
 | Touch device or no fine pointer | The static hero and static cards: no tilt, no depth effect, no shadow change. The scroll ruler stays. Pick up still works. |
-| Keyboard focus (`A11Y-02`) | Every hover effect also triggers on focus, with a visible focus ring, except the pointer depth effect. That one is decorative: it carries no information and no action, so a keyboard visitor loses nothing. |
+| Keyboard focus (`A11Y-02`) | Every hover effect also triggers on focus, with a visible focus ring, except the pointer depth effect and the Skills stickers' hover lift. Those are decorative: they carry no information and no action, so a keyboard visitor loses nothing. A sticker is operated with Enter or Space, its focus ring is the cue, and its note and chosen look still show. |
 
 ## Risks to watch
 - Lots of SVG drawing is the most effort. Start with a few reusable sketches.

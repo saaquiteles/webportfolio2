@@ -63,4 +63,14 @@ describe('About page', () => {
     const japan = screen.getByRole('heading', { level: 3, name: /Japan/ });
     expect(japan.closest('li')).toHaveTextContent('Nov 2024');
   });
+
+  it('lists the Skills section after Also, with the groups and a skill', () => {
+    render(<About />);
+
+    const also = screen.getByRole('heading', { level: 2, name: 'Also' });
+    const skills = screen.getByRole('heading', { level: 2, name: 'Skills' });
+    expect(also.compareDocumentPosition(skills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Back end' })).toBeInTheDocument();
+    expect(screen.getByText('Spring Boot')).toBeInTheDocument();
+  });
 });
