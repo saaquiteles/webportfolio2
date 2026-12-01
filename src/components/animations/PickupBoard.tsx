@@ -1,27 +1,12 @@
 'use client';
 
-import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react';
+import { useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Project } from '@/lib/types';
+import { BoardContext } from './boardState';
+import type { Board } from './boardState';
 import { ProjectOverlay } from './ProjectOverlay';
-
-interface Board {
-  open: (project: Project, trigger: HTMLElement) => void;
-  isOpen: boolean;
-}
-
-const BoardContext = createContext<Board | null>(null);
-
-export function useBoardOpen(): boolean {
-  return useContext(BoardContext)?.isOpen ?? false;
-}
-
-const subscribeNever = () => () => {};
-
-// The button is in the static HTML as hidden, so a visitor without JavaScript never sees a dead control.
-function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeNever, () => true, () => false);
-}
+import { useHydrated } from './useHydrated';
 
 interface PickupBoardProps {
   children: ReactNode;

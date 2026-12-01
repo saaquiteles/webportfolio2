@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 
-const LIFT_SCALE = 1.03;
+export const LIFT_SCALE = 1.03;
 export const LIFT_SPRING = { stiffness: 220, damping: 20, mass: 0.6 };
 
 export function useElevation() {

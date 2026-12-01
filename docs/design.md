@@ -16,8 +16,11 @@ A warm paper notebook with a graph-paper grid and sticker-like labels. The quirk
 | `muted` | `#5C544B` | Secondary text (years, captions) |
 | `rule` | `#D8CDB8` | Card borders, dividers |
 | `grid` | `#E4E7EC` | Graph-paper lines on the body |
+| `manila` | `#EADFC4` | The Experience folder's cover |
+| `manila-in` | `#E2D5B6` | The Experience folder's tray (the inside) |
+| `manila-edge` | `#CBBB97` | The folder's borders and tab, and the rules on its cover |
 
-`muted`, `rule` and `grid` are derived tokens added while building. They are not in the first palette.
+`muted`, `rule` and `grid` are derived tokens added while building. They are not in the first palette. The three manila tokens were added in S8 (ADR 0029) from the design prototype's folder colours.
 
 Contrast ratios, recomputed on 2026-11-08 from the hex values above with the WCAG relative-luminance formula (AA needs 4.5 for body text, 3 for large text and graphics):
 
@@ -35,6 +38,20 @@ Contrast ratios, recomputed on 2026-11-08 from the hex values above with the WCA
 | tomato on paper | 4.92 | passes |
 | tomato on surface | 5.34 | passes |
 | tomato on grid | 4.31 | fails for small text |
+
+Manila rows, computed on 2026-12-01 the same way (the folder, ADR 0029):
+
+| Text or graphic on background | Ratio | Verdict |
+|---|---|---|
+| ink on manila (cover text) | 12.94 | passes |
+| muted on manila (cover dates) | 5.61 | passes |
+| ink on manila-in | 11.78 | passes |
+| muted on manila-in | 5.11 | passes |
+| blueprint on manila (focus ring, needs 3) | 4.86 | passes |
+| blueprint on manila-in (focus ring, needs 3) | 4.42 | passes |
+| muted on a document stepped back to 90% opacity over manila-in | 5.89 | passes |
+
+The documents themselves are `surface` (white), so their text and focus rings use the `surface` rows above (ink 17.14, muted 7.43, blueprint 6.44). `manila-edge` is only a decorative border (1.43 on manila, no text sits in it).
 
 Tomato is not used as body text. Over the grid it falls under 4.5, so it stays an underline, a rule or a graphic. `rule` on paper is 1.45, which is fine because it is a decorative border and no text sits in it.
 The grid lines stay very faint so they never hurt legibility (`A11Y-05`). The grid is a 32 px square, drawn as a body background with two linear gradients.
@@ -83,7 +100,17 @@ On Home each project card has a "Pick up" button. It is in the static HTML as `h
 - **Neighbours make room.** When a card is lifted by hover or focus, the other cards ease up to 6 px away from it (measured from the real card centres, so it is vertical in one column) and drift back. It is translate only, on the same wrapper as the tilt (`NeighbourField` and `useMakeRoom`), so the grid items and their tilt classes are unchanged. Nothing moves under reduced motion or touch, and the field pauses while the overlay is open (it reads that from `PickupBoard`). After the overlay closes, the focused Pick up button lifts its card but the neighbours stay at rest until the next lift.
 - **Only transforms and opacity**, springs, `framer-motion` plus CSS 3D. No React Three Fiber and no new dependency.
 - **Reduced motion:** the overlay opens and closes at once, with no flight (the pickup is still available). **Touch:** the cards do not tilt, lift or make room, but the flight still plays when Pick up is tapped (a tap is not a hover). **No layout or zero-size card:** the overlay opens at once.
-- Files: `PickupBoard` (button and open state), `ProjectOverlay` (dialog and both flights), `Elevation` (lift and shadow spring), `NeighbourField` (the neighbours' room, `useMakeRoom`), `TiltCard` (tilt, lift and the card's part in the neighbour field), `useMediaQuery` (the shared media-query hook under the reduced-motion and fine-pointer hooks), and `ProjectDetail` (the overlay's content), in `src/components/animations/` and `src/components/sections/`.
+- Files: `PickupBoard` (button and open state), `ProjectOverlay` (dialog and both flights), `Elevation` (lift and shadow spring), `NeighbourField` (the neighbours' room, `useMakeRoom`), `TiltCard` (tilt, lift and the card's part in the neighbour field), `useMediaQuery` (the shared media-query hook under the reduced-motion and fine-pointer hooks), `pickupFlight` (the pure flight maths: boxes, the plan, the sheet's transform), `boardState` (the open-state context the neighbour field reads), `useHydrated` (shows the controls only after hydration), and `ProjectDetail` (the overlay's content), in `src/components/animations/` and `src/components/sections/`.
+
+## Experience folder (S8 chunk 1, ADR 0029 Proposed)
+On About the Experience entries are documents in a manila folder (`ExperienceFolder`). The `h2` "Experience" and the page's other sections are unchanged.
+- **What the visitor sees (motion allowed).** After the page hydrates the folder is closed: a manila cover, laid over the tray, lists each role with its organisation and dates. "Open the folder" (or a click on the cover) tips the cover back, hinged at the top, so it falls away behind. The documents slide out of a pile to their places, one after the other (about 0.85 s in all). "Close the folder" reverses it (about 0.95 s): the documents go back to the pile and the cover comes down over them.
+- **Open is the static state.** In the static HTML, without JavaScript, before hydration and with reduced motion the folder is open: every document is visible and the cover is `hidden`. The toggle and the Bring forward buttons are in the HTML as `hidden` and show after hydration (like Pick up), so a visitor without JavaScript never sees a dead control. With motion allowed the folder then closes at once, with no animation and no layout change, because the cover sits over the tray (decision R4: if the human sees an open-then-closed flash on a real reload, the fallback is to stay open until the visitor closes it).
+- **Controls.** "Open the folder" and "Close the folder" is one real button with `aria-expanded` and `aria-controls`. Each document has a Bring forward button (no `aria-pressed`: the label carries the state and becomes "Put it down"): one document at a time lifts for reading while the others step back a little. Escape, pressed inside the forward document, puts it down and returns focus to its button. Closing puts a forward document down first. Closing with focus inside a document moves focus to the toggle first. Presses during the motion are ignored. These are the only new visible words.
+- **Closed and open for assistive technology.** Closed: the documents are `inert`, and the cover's list of roles and dates is what a screen reader reads. Open: the cover is `inert` and hidden.
+- **Springs** (from the design prototype's interaction map): cover 150/17, documents 260/21, the lift reuses `Elevation`. Only transforms and opacity. Measured in jsdom with real timers: open settles at about 0.84 s and close at about 0.95 s from the press; the human tunes them in the browser.
+- **Reduced motion.** Starts open; the toggle opens and closes at once (the cover appears or goes at once, the documents stay put); a forward document is lifted at once with no spring. Turning reduced motion on during a transition jumps to the end state. **No layout, or a zero-size document:** opens and closes at once. **No entries:** nothing is rendered. **One entry:** works, and no other document steps back.
+- Files: `ExperienceFolder` (the folder, its cover and its documents), `ExperienceDocument` (the document's text), `Elevation` (the lift), `useHydrated` (a hook that is true only after hydration), and `pickupFlight.ts` (`hasSize`, `clamp01`), in `src/components/animations/` and `src/components/sections/`.
 
 ## About photo
 The profile photo is a taped print: a `surface` frame with `border-2`, a slight `rotate-1` and tape on top. The file and its alt text are the ones the human approved.
@@ -110,6 +137,11 @@ Built (S7, physical interactions part 1; described under "Pick up a project note
 | Pick up and put back | `PickupBoard` and `ProjectOverlay`: the note flies from its card into an overlay and back. |
 | Neighbours make room | `NeighbourField`: the cards next to a lifted card ease up to 6 px away. |
 
+Built (S8 chunk 1, physical interactions part 2; described under "Experience folder" above):
+| Piece | What it does |
+|---|---|
+| Experience folder | `ExperienceFolder`: the cover tips back from its top edge, the documents slide out of a pile, and Bring forward lifts one document. Open and static without JavaScript, before hydration and with reduced motion. |
+
 Not built yet (see "Next motion story" in `docs/follow-ups.md`):
 | Piece | Plan |
 |---|---|
@@ -124,7 +156,7 @@ All `framer-motion` code lives in wrappers under `src/components/animations/` (`
 ## Fallbacks
 | Situation | Behaviour |
 |---|---|
-| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the arrow is fully drawn, the headline is in place, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. |
+| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the arrow is fully drawn, the headline is in place, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. The Experience folder starts open, and its toggle and Bring forward work at once with no motion. |
 | Touch device or no fine pointer | The static hero and static cards: no tilt, no depth effect, no shadow change. The scroll ruler stays. Pick up still works. |
 | Keyboard focus (`A11Y-02`) | Every hover effect also triggers on focus, with a visible focus ring, except the pointer depth effect. That one is decorative: it carries no information and no action, so a keyboard visitor loses nothing. |
 

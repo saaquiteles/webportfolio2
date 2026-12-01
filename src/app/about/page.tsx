@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
+import { ExperienceFolder } from '@/components/animations/ExperienceFolder';
 import { PageShell } from '@/components/global/PageShell';
 import { EducationList } from '@/components/sections/EducationList';
-import { ExperienceList } from '@/components/sections/ExperienceList';
 import { ProfilePhoto } from '@/components/sections/ProfilePhoto';
 import { HighlightList } from '@/components/sections/HighlightList';
 import { education, experience, highlights } from '@/data/experience';
@@ -16,7 +16,7 @@ export default function About() {
       <ProfilePhoto photo={profile.photo} />
       <p>{profile.intro}</p>
       <h2>Experience</h2>
-      <ExperienceList entries={experience} />
+      <ExperienceFolder entries={experience} />
       <h2>Education</h2>
       <EducationList entries={education} />
       <h2>Also</h2>

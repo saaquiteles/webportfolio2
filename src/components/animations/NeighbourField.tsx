@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { useMotionValue, useSpring } from 'framer-motion';
 import { LIFT_SPRING } from './Elevation';
-import { useBoardOpen } from './PickupBoard';
+import { useBoardOpen } from './boardState';
 
 const MAX_SHIFT_PX = 6;
 
