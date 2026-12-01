@@ -81,7 +81,9 @@ describe('About page', () => {
     const headings = screen.getAllByRole('heading', { level: 2 });
     expect(headings.at(-1)).toHaveTextContent('Résumé');
     expect(screen.getByRole('button', { name: 'Pull out the résumé' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Download/ })).not.toBeInTheDocument();
+    const download = screen.getByRole('link', { name: 'Download résumé (PDF)' });
+    expect(download).toHaveAttribute('href', '/resume.pdf');
+    expect(download).toHaveAttribute('download');
   });
 
   it('shows no phone number, email address or street-address word on the page, the Résumé section included', () => {
