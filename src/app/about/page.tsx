@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ExperienceFolder } from '@/components/animations/ExperienceFolder';
+import { ResumePocket } from '@/components/animations/ResumePocket';
 import { PageShell } from '@/components/global/PageShell';
 import { EducationList } from '@/components/sections/EducationList';
 import { ProfilePhoto } from '@/components/sections/ProfilePhoto';
@@ -23,6 +24,10 @@ export default function About() {
       <h2>Also</h2>
       <HighlightList highlights={highlights} />
       <SkillsSection groups={skills} />
+      <ResumePocket
+        content={{ name: profile.name, headline: profile.headline, experience, education, highlights, skills }}
+        file={profile.resume}
+      />
     </PageShell>
   );
 }

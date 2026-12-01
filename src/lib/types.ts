@@ -11,6 +11,7 @@ export interface Profile {
   email: string;
   links: { linkedin: string; github: string };
   photo?: { src: string; alt: string };
+  resume?: string;
 }
 
 export interface Experience {

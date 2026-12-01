@@ -3,6 +3,7 @@
 Things parked on purpose. Each says when it should be done. Remove a line when it is done.
 
 ## Before the first deploy (deploying is on hold)
+- **The résumé PDF (S8 chunk 3).** The Résumé section works without a file; `Profile.resume` is unset and no Download link shows. To publish it the human supplies a REDACTED PDF: remove the phone and address lines from the docx before exporting (do not draw boxes over them), set the document title, and check it by select-all and File, Properties (author, title, subject, keywords, creating program). Then say in the session that it may be published. It is added as `public/resume.pdf` in its own commit and `profile.resume` is set to `/resume.pdf`; the file test then checks that it exists. `npm run publish-review` and the privacy tests cannot read a PDF, so this check is the human's. The `docs/spec.md` lines for `Profile.resume` and `public/resume.pdf` are in ADR 0029 for the human to paste.
 - **Deploy workflow.** It runs only by hand (ADR 0007). Re-add `push:` with `branches: [main]` when deploying resumes, and enable Pages by hand (Settings, Pages, Source: GitHub Actions).
 
 ## In the styling story

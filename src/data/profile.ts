@@ -15,4 +15,5 @@ export const profile: Profile = {
     linkedin: 'https://linkedin.com/in/saaquiteles',
     github: 'https://github.com/saaquiteles',
   },
+  // TODO(human): resume.pdf
 };

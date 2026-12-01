@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import About, { metadata } from './page';
 import { profile } from '@/data/profile';
+import { findPrivacyIssues } from '@/lib/privacy';
 
 describe('About page', () => {
   it('sets the page title to About', () => {
@@ -72,5 +73,28 @@ describe('About page', () => {
     expect(also.compareDocumentPosition(skills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'Back end' })).toBeInTheDocument();
     expect(screen.getByText('Spring Boot')).toBeInTheDocument();
+  });
+
+  it('ends with the Résumé section, after Skills', () => {
+    render(<About />);
+
+    const headings = screen.getAllByRole('heading', { level: 2 });
+    expect(headings.at(-1)).toHaveTextContent('Résumé');
+    expect(screen.getByRole('button', { name: 'Pull out the résumé' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Download/ })).not.toBeInTheDocument();
+  });
+
+  it('shows no phone number, email address or street-address word on the page, the Résumé section included', () => {
+    render(<About />);
+    const walker = document.createTreeWalker(screen.getByRole('main'), NodeFilter.SHOW_TEXT);
+    const words: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) words.push(node.textContent ?? '');
+    const text = words.join(' ');
+
+    expect(text).toContain('Résumé');
+    expect(findPrivacyIssues(text)).toEqual([]);
+    expect(text).not.toContain('@');
+    expect(text).not.toMatch(/\+?\d[\d\s().-]{7,}\d/);
+    expect(text).not.toMatch(/\b(street|st|avenue|ave|road|rd|boulevard|blvd|barangay|brgy|subdivision|village|zip)\b/i);
   });
 });

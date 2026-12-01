@@ -81,13 +81,14 @@ export function sheetTransform(flight: Flight, progress: number, dip: number) {
 
 export function paintSheet(
   sheet: HTMLElement,
-  tape: HTMLElement,
+  tape: HTMLElement | null,
   flight: Flight,
   progress: number,
   dip: number,
   peel: number,
 ) {
   sheet.style.transform = sheetTransform(flight, progress, dip);
+  if (!tape) return;
   tape.style.transform = `rotate(${-(TAPE_REST_DEGREES + TAPE_PEEL_DEGREES * Math.min(peel, 1))}deg)`;
   tape.style.opacity = String(1 - clamp01((progress - TAPE_FADE_FROM) / (1 - TAPE_FADE_FROM)));
 }
