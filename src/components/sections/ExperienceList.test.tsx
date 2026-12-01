@@ -9,7 +9,7 @@ describe('ExperienceList', () => {
 
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('HTD Programmer/Analyst');
+    expect(items[0]).toHaveTextContent('Programmer/Analyst');
     expect(items[0]).toHaveTextContent('Vertere Global Solutions');
     expect(items[1]).toHaveTextContent('Software Developer Intern');
     expect(items[1]).toHaveTextContent('Bridge360');

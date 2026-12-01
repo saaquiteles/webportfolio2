@@ -2,11 +2,11 @@ import type { Education, Experience, Highlight } from '@/lib/types';
 
 export const experience: Experience[] = [
   {
-    role: 'HTD Programmer/Analyst',
+    role: 'Programmer/Analyst',
     org: 'Vertere Global Solutions',
     start: '2026-06',
     summary:
-      "Selected for Vertere's Hire, Train, Deploy (HTD) Program, an intensive training pipeline for early-career professionals. Building server-side applications with Java, Spring Boot and Thymeleaf, RESTful APIs with DTO design patterns, and React front ends, and practising unit testing with JUnit and Mockito. Also training in agentic development: designing, building and integrating AI agents that plan tasks and use tools.",
+      "Selected for Vertere's Sprint Zero Program, an intensive training pipeline for early-career professionals. Building server-side applications with Java, Spring Boot and Thymeleaf, RESTful APIs with DTO design patterns, and React front ends, and practising unit testing with JUnit and Mockito. Also training in agentic development: designing, building and integrating AI agents that plan tasks and use tools.",
   },
   {
     role: 'Software Developer Intern',

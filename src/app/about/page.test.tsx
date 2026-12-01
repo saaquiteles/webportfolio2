@@ -25,7 +25,7 @@ describe('About page', () => {
     render(<About />);
 
     expect(screen.getByText(profile.intro)).toBeInTheDocument();
-    expect(screen.getByText('HTD Programmer/Analyst')).toBeInTheDocument();
+    expect(screen.getByText('Programmer/Analyst')).toBeInTheDocument();
     expect(screen.getByText('Software Developer Intern')).toBeInTheDocument();
   });
 
