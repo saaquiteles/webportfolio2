@@ -2,14 +2,14 @@
 
 My personal web portfolio: a creative showcase plus a general site (about, projects, contact).
 
-**Status:** in development. The home (with the project index), about and contact pages and the case studies are written. The styled look (graph-paper notebook and taped cards) is done, and so is the first motion: the settling headline, the self-drawing arrow, pointer depth on the hero, the scroll ruler, the 3D tilt on the project cards, and picking a project note up into an overlay and putting it back. The blog, page transitions and the later physical interactions are planned, and the deployment to GitHub Pages is on hold.
+**Status:** in development. The home (with the project index), about and contact pages and the case studies are written. The styled look (graph-paper notebook and taped cards) is done, and so is the first motion: the settling headline, the self-drawing arrow, pointer depth on the hero, the scroll ruler, the 3D tilt on the project cards, and picking a project note up into an overlay and putting it back. The About page is now a small physical desk too: the Experience is a folder that opens, the skills are stickers that peel and re-stick, and the résumé slides out of a pocket, with a Download link for the PDF. The blog, page transitions and the remaining physical interactions (the blueprint unfold, the page turn and the Contact writing) are planned, and the deployment to GitHub Pages is on hold.
 
 ## What is in it
 
 | Page | Route |
 |---|---|
 | Home (showcase and project index) | `/` |
-| About (experience, education, photo) | `/about/` |
+| About (experience folder, education, photo, skills, résumé download) | `/about/` |
 | Case study, one per project | `/projects/[slug]/` |
 | Contact (links only, no form) | `/contact/` |
 
@@ -37,7 +37,7 @@ npm run publish-review   # the diff against origin/main of everything that becom
 | Folder | What lives there |
 |---|---|
 | `src/app` | Pages and layout |
-| `src/components` | `global/` (header, footer), `sections/` (page parts) and `animations/` (the motion pieces: tilt, pickup overlay, hero effects) |
+| `src/components` | `global/` (header, footer), `sections/` (page parts) and `animations/` (the motion pieces: tilt, pickup overlay, Experience folder, skill stickers, résumé pocket, hero effects) |
 | `src/data` | Profile, experience and project data |
 | `src/lib` | Shared types and small helpers |
 | `content/projects` | MDX case studies |
@@ -50,7 +50,7 @@ Every code change is made test first with Claude Code, in small functionality mo
 
 ## Privacy
 
-My resume and original photos are kept in a git-ignored `private/` folder and are never committed. Only the small web copy of the photo is published. A test (`src/lib/privacy.test.ts`) fails if a phone number or an unapproved email address appears in a tracked file.
+My original resume and photos are kept in a git-ignored `private/` folder and are never committed. What is published is the small web copy of the photo and one redacted PDF export of the resume (`public/resume.pdf`), with the phone number and home address removed. A test (`src/lib/privacy.test.ts`) fails if a phone number or an unapproved email address appears in a tracked text file, and the About tests check the rendered text for phone numbers, emails and street words. No test can read the PDF, so its contents are checked by hand before it is published.
 
 ## Credits
 

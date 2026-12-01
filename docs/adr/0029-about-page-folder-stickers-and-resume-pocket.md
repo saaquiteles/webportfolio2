@@ -1,6 +1,6 @@
 # ADR 0029: About page folder, stickers and résumé pocket
 
-Status: Accepted by the human on 2026-12-02. Raised on 2026-12-01, when story S8 (physical interactions, part 2: the About page) started. The human approved the plan for S8 on 2026-12-01; this note records the decisions in it so the human can accept or change them.
+Status: Accepted by the human on 2026-12-01. Raised on 2026-12-01, when story S8 (physical interactions, part 2: the About page) started. The human approved the plan for S8 on 2026-12-01; this note records the decisions in it so the human can accept or change them.
 
 ## Decision
 The About page gets three physical interactions, built with CSS 3D and `framer-motion` only, on top of static HTML that is already complete:
