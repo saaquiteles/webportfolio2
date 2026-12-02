@@ -24,6 +24,16 @@ describe('Home page', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the code card once, after the contact link, and keeps one level-1 heading', () => {
+    render(<Home />);
+
+    const figure = screen.getByRole('figure', { name: 'About me, as code' });
+    const email = screen.getByRole('link', { name: 'seanargieq@gmail.com' });
+    expect(screen.getAllByRole('figure')).toHaveLength(1);
+    expect(email.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
   it('shows the approved tagline', () => {
     render(<Home />);
     expect(

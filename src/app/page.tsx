@@ -1,6 +1,7 @@
 import { PageShell } from '@/components/global/PageShell';
 import { ProjectGrid } from '@/components/sections/ProjectGrid';
 import { ContactLinks } from '@/components/sections/ContactLinks';
+import { HeroSnippet } from '@/components/sections/HeroSnippet';
 import { SketchArrow } from '@/components/sections/SketchArrow';
 import { ScrollRuler } from '@/components/animations/ScrollRuler';
 import { PointerDepthField, PointerDepthLayer } from '@/components/animations/PointerDepth';
@@ -30,6 +31,7 @@ export default function Home() {
         </PointerDepthField>
         <p className="max-w-3xl text-lg text-pretty md:text-xl">{profile.tagline}</p>
         <ContactLinks email={profile.email} links={profile.links} emailOnly />
+        <HeroSnippet className="mt-10 rotate-1" />
       </section>
       {projects.length > 0 && (
         <section aria-labelledby="projects" className="mt-20">

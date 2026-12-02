@@ -72,6 +72,9 @@ Copy (text approved by the human; never invent facts about the human, see `portf
 Still a placeholder until the human supplies the text:
 - Margin notes: `TODO(human): fig. 1 caption` (deferred until the human supplies the text)
 
+## Hero code card
+A taped note under the contact link in the Home hero (`HeroSnippet`, text in `src/data/hero-snippet.ts`, the human's own words). A white `surface` card with a `border-2 border-rule`, `Tape`, a small mono caption "About me, as code" and a `pre` > `code` in mono. Ink on white, with tokens for the kinds: `tomato` keyword, `blueprint` property, `ink` string, `muted` punctuation (all AA on white). Long lines wrap inside the card, so nothing scrolls sideways. Static HTML, no motion, no highlight library. The h1 stays the headline.
+
 ## Approved comp decisions (2026-11-08)
 - Page width 1120 px (the `page` container token, 70rem).
 - Grid 32 px, drawn on the body.
