@@ -17,4 +17,7 @@ A field name that says what it holds keeps the data honest, and a card can later
 - `docs/spec.md` should show `links?: { live?, repo?, paper? }` once this is accepted.
 - The `Project` type in `src/lib/types.ts` gets the new optional field (`TS-02`).
 - Project order is the order of the list in `src/data/projects.ts` (the thesis first), not a new field.
-- The published paper's authors are named on the case study: Darryl Angelo O. Narvaez, Sean Argie A. Quiteles and Cyrel O. Manlises (as listed by the publisher; the human approved naming the co-authors).
+- The published paper's authors were first named on the case study, as listed by the publisher, with the human's approval (see the update below: the names were later removed).
+
+## Update 2026-12-02
+- At the human's request the co-authors' names were removed from the case study and from this record. Readers follow the paper link to see all the authors.

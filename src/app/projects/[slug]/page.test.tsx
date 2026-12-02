@@ -55,7 +55,7 @@ describe('Case study page', () => {
     unmount();
   });
 
-  it('shows the thesis with its paper link and names the co-authors', async () => {
+  it('shows the thesis with its paper link and leaves the co-authors to the paper', async () => {
     render(await Page({ params: Promise.resolve({ slug: 'cockatiel-recognition' }) }));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -65,11 +65,9 @@ describe('Case study page', () => {
       'href',
       'https://ebooks.iospress.nl/doi/10.3233/ATDE251126',
     );
-    const credits = screen.getByRole('heading', { level: 2, name: 'Credits' });
-    expect(credits).toBeInTheDocument();
     const main = within(screen.getByRole('main'));
-    expect(main.getByText(/Darryl Angelo O\. Narvaez/)).toBeInTheDocument();
-    expect(main.getByText(/Cyrel O\. Manlises/)).toBeInTheDocument();
+    expect(main.queryByRole('heading', { level: 2, name: 'Credits' })).not.toBeInTheDocument();
+    expect(main.queryByText(/co-authors/i)).not.toBeInTheDocument();
     expect(main.getByText(/91\.17% accuracy/)).toBeInTheDocument();
   });
 
