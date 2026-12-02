@@ -75,8 +75,9 @@ Parts 1 and 2 are built: S7 (pick up a project note) and S8 (the About page: the
 ## Unused code
 - `KineticHeadline` is no longer used on Home (S9 chunk 5; the headline is now screen-reader-only). Remove it with its tests and the `kinetic-settle` CSS, or reuse it.
 - Also unused on Home after the hero change: `SketchArrow` (and the `sketch-draw` CSS with its test), `ContactLinks` on Home (still used on Contact; its `emailOnly` prop is now unused), and `profile.tagline` (the spec names it, so keep the field or propose a spec change).
+- `PointerDepthField` and `PointerDepthLayer` are unused on Home since the hero card tilts with `TiltCard`. Remove them with their tests (and the ADR 0024 effect), or reuse them.
 
-- `docs/spec.md` is out of date after S9 chunk 5: its Home hero lines (PointerDepth "headline 4, name tag 8, arrow 12", `KineticHeadline`, `SketchArrow` on Home). The human updates the spec. Suggested wording: "Home: PointerDepthLayer on the code card only (strength 4); KineticHeadline and SketchArrow are not used on Home".
+- `docs/spec.md` is out of date after S9 chunk 5: its Home hero lines (PointerDepth "headline 4, name tag 8, arrow 12", `KineticHeadline`, `SketchArrow` on Home). The human updates the spec. Suggested wording: "Home: the code card uses TiltCard (maxTilt 4); PointerDepth, KineticHeadline and SketchArrow are not used on Home".
 
 ## Before the next push
 - Run `npm run publish-review` and read the diff of everything that becomes public. The push is the one step that cannot be undone. `public/resume.pdf` appears there only as a binary header and no test can read it: open the published copy and read it once more (the human).

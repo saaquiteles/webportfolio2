@@ -8,20 +8,22 @@ import { useMakeRoom } from './NeighbourField';
 import { useFinePointer } from './useFinePointer';
 import { useReducedMotion } from './useReducedMotion';
 
-const MAX_TILT_DEGREES = 10;
+const DEFAULT_MAX_TILT_DEGREES = 10;
 
 interface TiltCardProps {
   children: ReactNode;
+  maxTilt?: number;
+  className?: string;
 }
 
-export function TiltCard({ children }: TiltCardProps) {
+export function TiltCard({ children, maxTilt = DEFAULT_MAX_TILT_DEGREES, className = '' }: TiltCardProps) {
   const reducedMotion = useReducedMotion();
   const finePointer = useFinePointer();
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const rotateY = useSpring(useTransform(pointerX, [-1, 1], [-MAX_TILT_DEGREES, MAX_TILT_DEGREES]), LIFT_SPRING);
-  const rotateX = useSpring(useTransform(pointerY, [-1, 1], [MAX_TILT_DEGREES, -MAX_TILT_DEGREES]), LIFT_SPRING);
+  const rotateY = useSpring(useTransform(pointerX, [-1, 1], [-maxTilt, maxTilt]), LIFT_SPRING);
+  const rotateX = useSpring(useTransform(pointerY, [-1, 1], [maxTilt, -maxTilt]), LIFT_SPRING);
   const { scale, shadowOpacity, raise, lower } = useElevation();
 
   const active = !reducedMotion && finePointer;
@@ -58,7 +60,7 @@ export function TiltCard({ children }: TiltCardProps) {
   return (
     <motion.div
       ref={cardRef}
-      className="relative h-full"
+      className={`relative h-full ${className}`.trim()}
       style={active ? { x: room.x, y: room.y, rotateX, rotateY, scale, transformPerspective: 1000 } : undefined}
       onPointerMove={active ? handlePointerMove : undefined}
       onPointerLeave={active ? settle : undefined}

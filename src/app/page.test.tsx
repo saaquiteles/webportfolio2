@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
 import Home from './page';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
@@ -170,5 +171,57 @@ describe('Home page', () => {
     expect(link).toContain(`--run-delay:${end}`);
     expect(cursor).toContain(`--cursor-delay:${end}`);
     expect(typingEndMs(heroSnippet)).toBeGreaterThan(0);
+  });
+
+  it('wraps the hero card in the tilt wrapper and keeps the run-about link outside it', () => {
+    render(<Home />);
+    const figure = screen.getByRole('figure', { name: 'About me, as code' });
+    const link = screen.getByRole('link', { name: 'developer.about(), opens the About page' });
+    const wrapper = figure.parentElement as HTMLElement;
+
+    expect(wrapper).toHaveClass('relative', 'h-full', 'mx-auto', 'w-fit', 'max-w-full');
+    expect(wrapper.querySelector('[aria-hidden="true"].shadow-2xl')).not.toBeNull();
+    expect(wrapper).not.toContainElement(link);
+  });
+
+  it('keeps the card markup in the server HTML', () => {
+    const html = renderToString(<Home />);
+
+    expect(html).toContain('aria-label="About me, as code"');
+    expect(html).toContain('data-typed');
+    expect(html).toContain('data-cursor');
+  });
+
+  it('keeps the same hero card nodes when Home hydrates on a fine pointer', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: !query.includes('reduce'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<Home />);
+    document.body.appendChild(container);
+    const figure = container.querySelector('figure');
+    const typed = container.querySelector('[data-typed]');
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    let root!: ReturnType<typeof hydrateRoot>;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <Home />);
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+
+      expect(figure).not.toBeNull();
+      expect(container.querySelector('figure')).toBe(figure);
+      expect(container.querySelector('[data-typed]')).toBe(typed);
+    } finally {
+      errors.mockRestore();
+      act(() => root?.unmount());
+      container.remove();
+    }
   });
 });

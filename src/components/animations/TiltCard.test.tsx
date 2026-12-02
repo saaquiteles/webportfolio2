@@ -189,6 +189,46 @@ describe('TiltCard', () => {
     expect(wrapper.style.transform).not.toMatch(/rotateY\((?!0deg)/);
   });
 
+  it('tilts no more than maxTilt degrees at the edge when it is given', async () => {
+    mockMedia({ reduced: false, finePointer: true });
+    const view = render(
+      <TiltCard maxTilt={4}>
+        <button type="button">Case study</button>
+      </TiltCard>,
+    );
+    const wrapper = view.container.firstElementChild as HTMLElement;
+    wrapper.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0 }) as DOMRect;
+
+    fireEvent.pointerMove(wrapper, { clientX: 100000, clientY: -100000 });
+    const angles = () =>
+      [...wrapper.style.transform.matchAll(/rotate[XY]\((-?[\d.]+)deg\)/g)].map((m) => Math.abs(Number(m[1])));
+    await waitFor(() => expect(Math.max(0, ...angles())).toBeGreaterThan(3.9), { timeout: 4000 });
+    for (const angle of angles()) expect(angle).toBeLessThanOrEqual(4.2);
+  });
+
+  it('adds its className to the wrapper and keeps the base classes', () => {
+    mockMedia({ reduced: false, finePointer: true });
+    const view = render(
+      <TiltCard className="mx-auto w-fit">
+        <button type="button">Case study</button>
+      </TiltCard>,
+    );
+
+    expect(view.container.firstElementChild).toHaveClass('relative', 'h-full', 'mx-auto', 'w-fit');
+  });
+
+  it('works with no neighbour field around it', async () => {
+    mockMedia({ reduced: false, finePointer: true });
+    const wrapper = renderCard();
+    const link = screen.getByRole('button', { name: 'Case study' });
+
+    fireEvent.focus(link);
+    await waitFor(() => expect(wrapper.style.transform).toMatch(/scale\((?!1\))/));
+    fireEvent.blur(link);
+    await waitFor(() => expect(wrapper.style.transform).not.toMatch(/scale\((?!1\))/));
+  });
+
   it('keeps the same DOM nodes when the page hydrates on a fine pointer, so the card stays in place', async () => {
     mockMedia({ reduced: false, finePointer: true });
     const card = (

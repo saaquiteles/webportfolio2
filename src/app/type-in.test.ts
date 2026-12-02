@@ -29,6 +29,22 @@ describe('the code card typing reveal in globals.css', () => {
     expect(rule).not.toMatch(/animation:[^;]*\b(both|backwards)\b/);
   });
 
+  it('blinks a finite number of times (at most 6, under 5 s) and ends as a steady visible block', () => {
+    const rule = motionSafe.match(/\[data-cursor\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    const keyframes = motionSafe.match(/@keyframes\s+cursor-blink\s*\{[^]*?\}\s*\}/)?.[0] ?? '';
+    const lastOpacity = keyframes.match(/to\s*\{[^}]*opacity:\s*([\d.]+)/)?.[1];
+    const count = Number(rule.match(/animation:[^;]*\s(\d+)\s+forwards/)?.[1]);
+    const seconds = Number(rule.match(/animation:\s*cursor-blink\s+([\d.]+)s/)?.[1]);
+
+    expect(lastOpacity).toBe('1');
+    expect(rule).not.toMatch(/infinite/);
+    expect(rule).toMatch(/animation:[^;]*\bforwards\b/);
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThanOrEqual(6);
+    expect(seconds).toBeGreaterThan(0);
+    expect(count * seconds).toBeLessThan(5);
+  });
+
   it('puts nothing of it outside that block, so reduced motion shows all text and no cursor', () => {
     expect(outside).not.toMatch(/type-in|data-typed|data-cursor|cursor-blink|type-delay/);
   });
