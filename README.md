@@ -50,7 +50,7 @@ Every code change is made test first with Claude Code, in small functionality mo
 
 ## Privacy
 
-My original resume and photos are kept in a git-ignored `private/` folder and are never committed. What is published is the small web copy of the photo and one redacted PDF export of the resume (`public/resume.pdf`), with the phone number and home address removed. A test (`src/lib/privacy.test.ts`) fails if a phone number or an unapproved email address appears in a tracked text file, and the About tests check the rendered text for phone numbers, emails and street words. No test can read the PDF, so its contents are checked by hand before it is published.
+My original resume and photos are kept in a git-ignored `private/` folder and are never committed. What is published is the small web copy of the photo and one redacted PDF export of the resume (`public/resume.pdf`), with the phone number and home address removed. A test (`src/lib/privacy.test.ts`) fails if a phone number or an unapproved email address appears in a tracked text file, and the About tests check the rendered text for phone numbers, emails and street words. A script (`npm run check-pdf`) and a test read the PDF's text layer for a phone number, an email address and an address, and its contents are also checked by hand before it is published.
 
 ## Credits
 
