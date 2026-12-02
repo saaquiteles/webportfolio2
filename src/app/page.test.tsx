@@ -46,17 +46,23 @@ describe('Home page', () => {
     expect(screen.queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument();
   });
 
-  it('shows one decorative sketch arrow and no image', () => {
+  it('shows one decorative sketch arrow outside the cards and no image', () => {
     const { container } = render(<Home />);
 
-    expect(container.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
+    const arrows = [...container.querySelectorAll('svg[aria-hidden="true"]')].filter(
+      (svg) => !svg.closest('article'),
+    );
+    expect(arrows).toHaveLength(1);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('draws the hero arrow in with the CSS draw class', () => {
     const { container } = render(<Home />);
 
-    expect(container.querySelector('svg[aria-hidden="true"]')).toHaveClass('sketch-draw');
+    const arrow = [...container.querySelectorAll('svg[aria-hidden="true"]')].find(
+      (svg) => !svg.closest('article'),
+    );
+    expect(arrow).toHaveClass('sketch-draw');
   });
 
   it('steps the headline up in size at tablet and desktop widths', () => {
@@ -107,13 +113,13 @@ describe('Home page', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'A Vision System That Tells Cockatiels Apart' }),
+      screen.getByRole('link', { name: 'A Vision System That Tells Cockatiels Apart case study' }),
     ).toHaveAttribute('href', '/projects/cockatiel-recognition');
-    expect(screen.getByRole('link', { name: 'This portfolio' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'This portfolio case study' })).toHaveAttribute(
       'href',
       '/projects/portfolio',
     );
-    expect(screen.getByRole('link', { name: '3D Card Game' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '3D Card Game case study' })).toBeInTheDocument();
   });
 
   it('has a main landmark', () => {

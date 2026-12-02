@@ -99,6 +99,10 @@ const illustrations: Record<string, () => JSX.Element> = {
   portfolio: PortfolioIllustration,
 };
 
+export function hasCover(project: Project) {
+  return Boolean(project.cover) || Object.hasOwn(illustrations, project.slug);
+}
+
 export function ProjectCover({ project }: ProjectCoverProps) {
   if (project.cover) {
     return (

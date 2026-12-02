@@ -126,13 +126,13 @@ describe('ProjectGrid with pickup', () => {
     expect(within(dialog).getAllByRole('link')).toHaveLength(1);
   });
 
-  it('adds no history entry and keeps the title link', () => {
+  it('adds no history entry and keeps the cover link', () => {
     const push = vi.spyOn(window.history, 'pushState');
     render(<ProjectGrid projects={projects} pickup />);
     pickUp(cardGame.title);
 
     expect(push).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('link', { name: cardGame.title })[0]).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: `${cardGame.title} case study` })[0]).toHaveAttribute(
       'href',
       '/projects/3d-card-game',
     );
@@ -148,6 +148,27 @@ describe('ProjectGrid with pickup', () => {
     expect(buttons).toHaveLength(projects.length);
     buttons.forEach((button) => expect(button).toHaveAttribute('hidden'));
     expect(container.querySelector('dialog')).toBeNull();
+  });
+
+  it('has in the server HTML one cover link per card, the year and title, and no summary, tags or external links', () => {
+    const html = renderToString(<ProjectGrid projects={projects} pickup />);
+    const container = document.createElement('div');
+    container.innerHTML = html;
+
+    const cards = container.querySelectorAll('article');
+    expect(cards).toHaveLength(projects.length);
+    projects.forEach((project, index) => {
+      const card = cards[index];
+      const links = card.querySelectorAll('a[href^="/projects/"]');
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('aria-label')).toMatch(/case study$/);
+      expect(card).toHaveTextContent(String(project.year));
+      expect(card.querySelector('h2')).toHaveTextContent(project.title);
+      expect(card.querySelector('button')).toHaveAttribute('hidden');
+      expect(card.textContent).not.toContain(project.summary);
+      for (const tag of project.tags) expect(card.textContent).not.toContain(tag);
+    });
+    expect(container.querySelector('a[href^="http"]')).toBeNull();
   });
 
   it('keeps the same DOM nodes when the page hydrates, and then shows the button', async () => {

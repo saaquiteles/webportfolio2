@@ -82,18 +82,19 @@ Still a placeholder until the human supplies the text:
 ## Project cards
 - A white `surface` card with a `border-2 border-rule`, padding, and a translucent blueprint tape strip (`Tape`, `bg-blueprint/30`, slightly rotated) at the top.
 - In the grid the cards alternate `rotate-1` and `-rotate-1` (at most 2 degrees), so they look taped on by hand.
-- Content order: year line (mono, `muted`), title link, summary, tags, then repository and paper links when present.
-- Tags are stickers: a `surface` fill, a 1 px ink border, mono text.
+- Content order: tape, the cover, year line (mono, `muted`), the title as plain text, then the Pick up button on Home. The cover is the one link to the case study (its name is "<title> case study"). The summary, tags and the repository and paper links are not on the card; they are in the Pick up overlay (ADR 0030).
+- The covers are original illustrations drawn in the theme colours (`ProjectCover`), not screenshots; a project can set a real `cover` image later.
+- Tags (in the overlay) are stickers: a `surface` fill, a 1 px ink border, mono text.
 - Home holds the grid (`ProjectGrid`) with every project and its Pick up button.
 
 ## 3D tilt on project cards
 `TiltCard` (`src/components/animations/TiltCard.tsx`) wraps each card. ADR 0003 is partly accepted: `TiltCard`, `ScrollRuler` and `KineticHeadline`; the crosshair cursor, the word swap and scroll-driven drawing are still Proposed. `framer-motion` stays inside `src/components/animations/` (`ST-02`).
 - With a fine pointer, the card tilts toward the pointer in 3D (at most 10 degrees) and its shadow grows with the lift (`Elevation`: one spring drives the lift and the shadow's opacity, so the shadow never switches on in one frame). It settles when the pointer leaves.
-- Keyboard focus on the title link gives an equivalent lift, and the focus ring stays visible.
+- Keyboard focus on the cover link gives an equivalent lift, and the focus ring stays visible.
 - With reduced motion, or on touch (no fine pointer), the visitor gets the static card with no transform (`A11Y-03`).
 
 ## Pick up a project note (S7, ADR 0028 Accepted)
-On Home each project card has a "Pick up" button. It is in the static HTML as `hidden` and is shown only after the page hydrates, so a visitor without JavaScript never sees a dead control. The title link still opens the case study.
+On Home each project card has a "Pick up" button. It is in the static HTML as `hidden` and is shown only after the page hydrates, so a visitor without JavaScript never sees a dead control. The cover link still opens the case study, with or without JavaScript.
 - **Overlay.** Pick up opens a native `dialog` (`ProjectOverlay`) with the project's year, title, summary, tags, repository and paper links, and a "Read the full case study" link. It shows only data that already exists. "Put back", Escape and a click on the backdrop close it; a click inside the panel does not. Focus moves to "Put back" on open and returns to the Pick up button on close. The page behind is inert and its scroll is locked in CSS (`html:has(dialog[open])`, with `scrollbar-gutter: stable` on `html`). No history entry is added.
 - **Flight (pick up).** A paper sheet inside the dialog starts at the card's measured place. The card dips, one tape end peels to about 50 degrees, the sheet lifts with a growing shadow, swings toward the viewer with a small overshoot and lands in the panel (about 0.8 s after the click). The details fade in after it lands, so text never scales. The grid card goes invisible but keeps its space.
 - **Flight (put back).** The sheet flies back to the card's current place, measured again at close time, turns to the card's resting tilt, its shadow shrinks and the tape presses flat. The dialog closes only after it lands (about 0.8 s). Extra presses during the return are ignored, a close during the opening reverses from where the sheet is, and a bare browser `close` event resets everything at once.
