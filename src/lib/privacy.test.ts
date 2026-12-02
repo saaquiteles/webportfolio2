@@ -1,9 +1,17 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { APPROVED_EMAIL, findPrivacyIssues, hasPrivateIgnoreLine } from './privacy';
+import {
+  APPROVED_EMAIL,
+  DENYLIST_PATH,
+  findDeniedEntries,
+  findDeniedInFiles,
+  findPrivacyIssues,
+  hasPrivateIgnoreLine,
+  parseDenylist,
+} from './privacy';
 
 const projectRoot = process.cwd();
 const binaryExtensions = new Set([
@@ -77,33 +85,91 @@ describe('findPrivacyIssues', () => {
   });
 });
 
+describe('the never-publish list', () => {
+  it('reads one string per line and skips blank lines, comments and padding', () => {
+    const text = ['# strings that must never be published', '', '  Example Street 12  ', 'Sample Tower\r', '   ', '#another comment', '555-0100'].join('\n');
+
+    expect(parseDenylist(text)).toEqual(['Example Street 12', 'Sample Tower', '555-0100']);
+  });
+
+  it('finds a listed string in any letter case, as a phrase', () => {
+    const denied = ['Example Street 12', 'Sample Tower'];
+
+    expect(findDeniedEntries('lives at EXAMPLE STREET 12, Somewhere', denied)).toEqual([0]);
+    expect(findDeniedEntries('the sample tower and example street 12', denied)).toEqual([0, 1]);
+    expect(findDeniedEntries('nothing private here', denied)).toEqual([]);
+  });
+
+  it('matches a listed word only as a whole word, not inside a longer word', () => {
+    expect(findDeniedEntries('willowy work', ['Willow'])).toEqual([]);
+    expect(findDeniedEntries('a Willow.', ['Willow'])).toEqual([0]);
+    expect(findDeniedEntries('call 555-0100 now', ['555-0100'])).toEqual([0]);
+    expect(findDeniedEntries('code 1555-01009', ['555-0100'])).toEqual([]);
+  });
+
+  it('treats regular-expression characters in an entry as plain text', () => {
+    expect(findDeniedEntries('Flat 4 (B)', ['Flat 4 (B)'])).toEqual([0]);
+    expect(findDeniedEntries('Flat 4 B', ['Flat 4 (B)'])).toEqual([]);
+    expect(findDeniedEntries('anything', ['.*'])).toEqual([]);
+  });
+
+  it('names the file and the entry number of each hit and never the string itself', () => {
+    const files = [
+      { path: 'docs/a.md', content: 'clean text' },
+      { path: 'src/b.ts', content: 'has Sample Tower inside' },
+    ];
+    const problems = findDeniedInFiles(files, ['Example Street 12', 'Sample Tower']);
+
+    expect(problems).toEqual(['src/b.ts: entry 2 of private/never-publish.txt']);
+    expect(problems.join('')).not.toMatch(/sample tower/i);
+  });
+
+  it('finds nothing when the list is empty', () => {
+    expect(findDeniedInFiles([{ path: 'a', content: 'Sample Tower' }], [])).toEqual([]);
+  });
+});
+
+function readTextFiles(): Array<{ path: string; content: string }> {
+  const listing = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    { cwd: projectRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  const files: Array<{ path: string; content: string }> = [];
+
+  for (const path of listing.split('\0').filter((entry) => entry !== '')) {
+    if (skippedFiles.has(path) || binaryExtensions.has(extname(path).toLowerCase())) continue;
+    let content: Buffer;
+    try {
+      content = readFileSync(join(projectRoot, path));
+    } catch {
+      continue;
+    }
+    if (content.includes(0)) continue;
+    files.push({ path, content: content.toString('utf8') });
+  }
+  return files;
+}
+
+const denylistFile = join(projectRoot, DENYLIST_PATH);
+
 describe('the project files', () => {
   it('contain no phone-like string and no unapproved email', () => {
-    const listing = execFileSync(
-      'git',
-      ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-      { cwd: projectRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+    const files = readTextFiles();
+    const problems = files.flatMap(({ path, content }) =>
+      findPrivacyIssues(content).map((match) => `${path}: ${match}`),
     );
-    const paths = listing.split('\0').filter((path) => path !== '');
-    const problems: string[] = [];
-    let scanned = 0;
 
-    for (const path of paths) {
-      if (skippedFiles.has(path) || binaryExtensions.has(extname(path).toLowerCase())) continue;
-      let content: Buffer;
-      try {
-        content = readFileSync(join(projectRoot, path));
-      } catch {
-        continue;
-      }
-      if (content.includes(0)) continue;
-      scanned += 1;
-      for (const match of findPrivacyIssues(content.toString('utf8'))) {
-        problems.push(`${path}: ${match}`);
-      }
-    }
+    expect(files.length).toBeGreaterThan(0);
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
 
-    expect(scanned).toBeGreaterThan(0);
+  // The list lives in the git-ignored private folder, so a fresh clone or CI has none and the
+  // check is skipped there. It never prints a listed string, only the file and the entry number.
+  it.skipIf(!existsSync(denylistFile))('contain none of the strings in the private never-publish list', () => {
+    const denied = parseDenylist(readFileSync(denylistFile, 'utf8'));
+    const problems = findDeniedInFiles(readTextFiles(), denied);
+
     expect(problems, problems.join('\n')).toEqual([]);
   });
 
