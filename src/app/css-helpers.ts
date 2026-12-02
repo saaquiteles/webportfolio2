@@ -18,3 +18,7 @@ function blockAt(text: string, openBraceIndex: number): string {
 export const mediaStart = css.indexOf('@media (prefers-reduced-motion: no-preference)');
 export const motionSafe = mediaStart === -1 ? '' : blockAt(css, css.indexOf('{', mediaStart));
 export const outside = mediaStart === -1 ? css : css.replace(motionSafe, '');
+
+export const reduceStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+export const reduceBlock = reduceStart === -1 ? '' : blockAt(css, css.indexOf('{', reduceStart));
+export const outsideBoth = outside.replace(reduceBlock, '');

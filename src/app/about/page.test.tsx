@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { ARRIVAL_KEY, markArrival } from '@/components/animations/arrival';
 import About, { metadata } from './page';
 import { profile } from '@/data/profile';
 import { findPrivacyIssues } from '@/lib/privacy';
@@ -32,6 +34,48 @@ describe('About page', () => {
     expect(echo.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(renderToString(<About />).replace(/<[^>]*>/g, '')).toContain('&gt; developer.about()');
+  });
+
+  it('adds no wrapper around the echo card for the transition: it sits straight under main, before the heading', () => {
+    const html = renderToString(<About />);
+
+    expect(html).toMatch(/<main[^>]*><div data-echo="true" aria-hidden="true"/);
+    expect(html).toContain('</p></div><h1>About</h1>');
+  });
+
+  it('keeps the same echo card node when About hydrates', async () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<About />);
+    document.body.appendChild(container);
+    const echo = container.querySelector('[data-echo]');
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    let root!: ReturnType<typeof hydrateRoot>;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <About />);
+      });
+
+      expect(echo).not.toBeNull();
+      expect(errors).not.toHaveBeenCalled();
+      expect(container.querySelector('[data-echo]')).toBe(echo);
+    } finally {
+      errors.mockRestore();
+      act(() => root?.unmount());
+      container.remove();
+    }
+  });
+
+  it('moves focus to the heading only when the run-about flag is set', () => {
+    const first = render(<About />);
+    expect(document.body).toHaveFocus();
+    first.unmount();
+
+    markArrival();
+    render(<About />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    expect(sessionStorage.getItem(ARRIVAL_KEY)).toBeNull();
   });
 
   it('shows the intro and both roles', () => {

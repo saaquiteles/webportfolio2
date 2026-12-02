@@ -192,6 +192,14 @@ describe('Home page', () => {
     expect(html).toContain('data-cursor');
   });
 
+  it('adds no wrapper around the hero card for the transition: the figure is the direct child of the tilt wrapper', () => {
+    const html = renderToString(<Home />);
+
+    expect(html).toMatch(/<figure aria-label="About me, as code"/);
+    expect(html).toMatch(/<\/div><figure aria-label="About me, as code" class="relative border-2/);
+    expect(html).toContain('</figure></div><a data-run="true"');
+  });
+
   it('keeps the same hero card nodes when Home hydrates on a fine pointer', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: !query.includes('reduce'),

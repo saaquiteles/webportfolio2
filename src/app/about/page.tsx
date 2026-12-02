@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { ArrivalFocus } from '@/components/animations/ArrivalFocus';
+import { HeroCardTransition } from '@/components/animations/HeroCardTransition';
 import { ExperienceFolder } from '@/components/animations/ExperienceFolder';
 import { ResumePocket } from '@/components/animations/ResumePocket';
 import { PageShell } from '@/components/global/PageShell';
@@ -15,7 +17,10 @@ export const metadata: Metadata = { title: 'About' };
 export default function About() {
   return (
     <PageShell>
-      <AboutEcho />
+      <ArrivalFocus />
+      <HeroCardTransition>
+        <AboutEcho />
+      </HeroCardTransition>
       <h1>About</h1>
       <ProfilePhoto photo={profile.photo} />
       <p>{profile.intro}</p>

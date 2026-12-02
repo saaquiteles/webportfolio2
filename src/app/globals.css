@@ -180,4 +180,41 @@
   [data-run] {
     animation: run-reveal 0.3s ease-out var(--run-delay) both;
   }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(.morph),
+  ::view-transition-image-pair(.morph),
+  ::view-transition-old(.morph),
+  ::view-transition-new(.morph) {
+    animation-duration: 500ms;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  html:active-view-transition-type(run-about)::view-transition-old(root),
+  html:active-view-transition-type(run-about)::view-transition-new(root) {
+    animation-duration: 250ms;
+    animation-timing-function: ease-out;
+    animation-name: -ua-view-transition-fade-out;
+  }
+
+  html:active-view-transition-type(run-about)::view-transition-new(root) {
+    animation-name: -ua-view-transition-fade-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-image-pair(*) {
+    animation: none;
+  }
 }

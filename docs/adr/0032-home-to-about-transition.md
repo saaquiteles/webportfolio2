@@ -23,3 +23,8 @@ A real link keeps the static HTML complete and works without JavaScript. Limitin
 - The transition needs the human's browser check; jsdom cannot show it, so a real-Chrome script proves it runs and is deleted afterwards.
 - A small new element appears on About, above the heading.
 - The page turn between all pages stays a separate story.
+
+## Update 2026-12-02 (while building chunk 3)
+- The browser pairs the old and new element by the same name, so the Home card and the About card carry ONE name, `hero-card`, not two (the line above names two). No flag in `next.config.mjs` was needed: Next 16.4.6 supports view transitions with no configuration and `next/link` has a `transitionTypes` prop.
+- Only the navigation started by this link runs the morph, through the transition type `run-about`; every other navigation, including the header links, Back and Forward, stays plain.
+- Focus moves to the About heading only when this link started the navigation, through a short-lived marker in `sessionStorage`.
