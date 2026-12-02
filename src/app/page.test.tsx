@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { render, screen } from '@testing-library/react';
 import Home from './page';
+import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 
 describe('Home page', () => {
@@ -14,79 +15,56 @@ describe('Home page', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('uses the approved headline as the level-1 heading', () => {
+  it('uses the approved headline as a screen-reader-only level-1 heading in plain text', () => {
     render(<Home />);
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'I build full-stack apps with Spring Boot and React.',
-      }),
-    ).toBeInTheDocument();
+    const h1 = screen.getByRole('heading', {
+      level: 1,
+      name: 'I build full-stack apps with Spring Boot and React.',
+    });
+
+    expect(h1).toHaveClass('sr-only');
+    expect(h1.textContent).toBe('I build full-stack apps with Spring Boot and React.');
+    expect(h1.querySelector('[data-letter]')).toBeNull();
   });
 
-  it('shows the code card once, after the contact link, and keeps one level-1 heading', () => {
-    render(<Home />);
+  it('shows no visible copy of the headline outside the level-1 heading', () => {
+    const { container } = render(<Home />);
+    const copies = [...container.querySelectorAll('*')].filter(
+      (node) =>
+        node.textContent?.includes('I build full-stack apps') && !node.closest('h1'),
+    );
 
+    expect(copies.filter((node) => node.children.length === 0)).toHaveLength(0);
+  });
+
+  it('shows the typed code card in the hero, with the name inside it', () => {
+    const { container } = render(<Home />);
     const figure = screen.getByRole('figure', { name: 'About me, as code' });
-    const email = screen.getByRole('link', { name: 'seanargieq@gmail.com' });
+
     expect(screen.getAllByRole('figure')).toHaveLength(1);
-    expect(email.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('section')).toContainElement(figure);
+    expect(figure.querySelector('[data-typed]')).not.toBeNull();
+    expect(figure.querySelector('code')?.textContent).toContain(profile.name);
+  });
+
+  it('has no name tag, no sketch arrow, no tagline and no email link in the hero', () => {
+    const { container } = render(<Home />);
+
+    expect(container.querySelector('p.-rotate-2')).toBeNull();
+    expect(container.querySelector('svg.sketch-draw')).toBeNull();
+    expect(screen.queryByText(profile.tagline)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: profile.email })).not.toBeInTheDocument();
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('shows the approved tagline', () => {
-    render(<Home />);
-    expect(
-      screen.getByText('Programmer/Analyst · Spring Boot, React and React Three Fiber · Metro Manila'),
-    ).toBeInTheDocument();
-  });
-
-  it('shows the name', () => {
-    render(<Home />);
-    expect(screen.getByText('Sean Argie A. Quiteles')).toBeInTheDocument();
-  });
-
-  it('offers the email as the one contact action and leaves the other links to the Contact page', () => {
-    render(<Home />);
-    expect(screen.getByRole('link', { name: 'seanargieq@gmail.com' })).toHaveAttribute(
-      'href',
-      'mailto:seanargieq@gmail.com',
-    );
-    expect(screen.queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument();
-  });
-
-  it('shows one decorative sketch arrow outside the cards and no image', () => {
-    const { container } = render(<Home />);
-
-    const arrows = [...container.querySelectorAll('svg[aria-hidden="true"]')].filter(
-      (svg) => !svg.closest('article'),
-    );
-    expect(arrows).toHaveLength(1);
-    expect(screen.queryByRole('img')).not.toBeInTheDocument();
-  });
-
-  it('draws the hero arrow in with the CSS draw class', () => {
-    const { container } = render(<Home />);
-
-    const arrow = [...container.querySelectorAll('svg[aria-hidden="true"]')].find(
-      (svg) => !svg.closest('article'),
-    );
-    expect(arrow).toHaveClass('sketch-draw');
-  });
-
-  it('steps the headline up in size at tablet and desktop widths', () => {
+  it('lets the hero use the wider cap while the projects keep the page column', () => {
     render(<Home />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-hero', 'md:text-7xl', 'lg:text-display');
-  });
-
-  it('keeps the tagline from ending on a single word', () => {
-    render(<Home />);
-
-    expect(
-      screen.getByText('Programmer/Analyst · Spring Boot, React and React Three Fiber · Metro Manila'),
-    ).toHaveClass('text-pretty');
+    expect(screen.getByRole('main')).toHaveClass('max-w-wide');
+    const heading = screen.getByRole('heading', { level: 2, name: 'Projects' });
+    expect(heading.parentElement).toHaveClass('mx-auto', 'max-w-page-inner');
+    expect(heading.parentElement).toContainElement(screen.getAllByRole('list')[0]);
   });
 
   it('shows one card per project in data order, the thesis first, in a tilted grid', () => {
@@ -162,11 +140,6 @@ describe('Home page', () => {
     }));
     const html = renderToString(<Home />);
     expect(html).not.toContain('pointer-events-none fixed');
-  });
-
-  it('keeps the name tag tilted', () => {
-    render(<Home />);
-    expect(screen.getByText('Sean Argie A. Quiteles')).toHaveClass('-rotate-2');
   });
 
   it('has no depth transform in the server HTML', () => {

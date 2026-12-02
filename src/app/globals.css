@@ -14,10 +14,20 @@
   --color-manila-in: #E2D5B6;
   --color-manila-edge: #CBBB97;
   --container-page: 70rem;
+  --container-page-inner: 65rem;
+  --container-wide: 90rem;
   --text-hero: 2.875rem;
   --text-hero--line-height: 1;
   --text-display: 5.75rem;
   --text-display--line-height: 0.98;
+  --text-code-sm: 1.05rem;
+  --text-code-sm--line-height: 1.4;
+  --text-code-md: 1.45rem;
+  --text-code-md--line-height: 1.4;
+  --text-code-lg: 2.05rem;
+  --text-code-lg--line-height: 1.4;
+  --text-code-xl: 2.7rem;
+  --text-code-xl--line-height: 1.4;
 }
 
 @theme inline {
@@ -118,5 +128,41 @@
   [data-letter] {
     animation: kinetic-settle 0.4s ease-out both;
     animation-delay: var(--kinetic-delay);
+  }
+
+  @keyframes type-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  [data-typed] {
+    animation: type-in 0.01s linear both;
+    animation-delay: var(--type-delay);
+  }
+
+  @keyframes cursor-blink {
+    from {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  [data-cursor] {
+    display: inline-block;
+    width: 0.6ch;
+    height: 1em;
+    vertical-align: text-bottom;
+    background-color: var(--color-ink);
+    opacity: 0;
+    animation: cursor-blink 0.8s steps(1, end) var(--cursor-delay) 6 forwards;
   }
 }

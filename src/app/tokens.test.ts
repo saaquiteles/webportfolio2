@@ -106,6 +106,12 @@ describe('the base styles in globals.css', () => {
     expect(css).toMatch(/h1,[^{]*\{[^}]*font-family:\s*var\(--font-heading\)/);
   });
 
+  it('keeps the inner page column equal to the page container minus its 5rem of side padding', () => {
+    const rem = (name: string) => parseFloat(css.match(new RegExp(`--${name}:\\s*([\\d.]+)rem`))?.[1] ?? 'NaN');
+
+    expect(rem('container-page-inner')).toBe(rem('container-page') - 5);
+  });
+
   it('paints a 32 px graph-paper grid from the grid colour', () => {
     expect(css).toMatch(/background-image:[^;]*var\(--color-grid\)/);
     expect(css).toMatch(/background-size:\s*32px 32px/);

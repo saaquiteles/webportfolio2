@@ -13,7 +13,7 @@ Things parked on purpose. Each says when it should be done. Remove a line when i
 - Heading levels on Home: the `ProjectCard` titles are h2, siblings of the h2 'Projects' (flat but valid). Making them h3 needs a heading-level prop on `ProjectCard`.
 - MDX map (`MdxContent.tsx`) overrides: each element spreads its props and then sets `className`, so a class a future MDX plugin adds would be dropped. Merge the classes if a plugin ever adds one.
 - The hook finding `codex-grid-background` on `src/app/globals.css` line 27 is unsuppressed, pending the human's decision.
-- Home arrow offset: `SketchArrow` sits in the flow with `md:ml-72`, a fixed offset that will not follow the tagline if the headline wraps differently. Check it in the browser (the arrow must not cover text).
+- Home arrow offset: `SketchArrow` sits in the flow with `md:ml-72`, a fixed offset that will not follow the tagline if the headline wraps differently. Check it in the browser (the arrow must not cover text). (No longer on Home since S9 chunk 5.)
 - `--text-hero` (2.875rem) repeats the base `h1` size in `globals.css`. Keep the base rule as the fallback for other pages' h1, or delete it once every page sets its own h1 size.
 - Tomato must not be used as body text over the grid (4.31, under 4.5). It is fine as an underline or a graphic.
 - Style guard false positives (`src/lib/style-guard.ts`, ST-05): it flags `href="#add"`, `issue #123` and `[key:string]` (no space), because any 3, 4, 6 or 8 character hex-looking word after `#` counts. Nothing in the project trips it today. If a future MDX page or anchor does, narrow the pattern test first.
@@ -25,7 +25,7 @@ Things parked on purpose. Each says when it should be done. Remove a line when i
 - **Headline translation and copy.** The headline is a hidden full copy plus aria-hidden single-letter spans. A page translator may translate the visible letters as separate pieces, and find-in-page or select-and-copy may see the sentence twice. Check it in the browser pass; if it hurts, settle per word and not per letter.
 - **Headline wrapping.** Words are inline blocks that never break, so "full-stack" no longer wraps after the hyphen. Check 360 px in the browser; if the gap looks bad, split on the hyphen and keep it with the first part.
 - **Headline kerning.** Splitting into letters loses kerning pairs at display size. Check in the browser; the fallback is to animate per word.
-- **Hero arrow dot.** A round line cap may show a small dot at the shaft end before it draws. Look once in the browser; if it shows, change the dash setting.
+- **Hero arrow dot.** A round line cap may show a small dot at the shaft end before it draws. Look once in the browser; if it shows, change the dash setting. (No longer on Home since S9 chunk 5.)
 - **Pointer depth wrapper layout shift.** Check in the browser that the wrapper around the hero adds no layout shift.
 - **Safari mouseleave.** Check that the depth effect and the tilt settle back when the pointer leaves in Safari.
 - **Lighthouse after the motion story (2026-11-09, mobile, built site, two runs by the human):** performance 98 and 96, accessibility 100 and 100, layout shift 0, largest paint 2.1 s and 2.2 s, blocking time 120 ms and 170 ms, 399 KiB in 29 requests (189 KB of scripts, 129 KB of fonts). The 2 point drop in the second run comes from main-thread time (1.5 s against 2.2 s), which varies run to run. Lighthouse also notes that the two arrow paths animate stroke-dashoffset, which cannot run on the compositor. It is informational and small (two paths, 0.9 s); revisit only if a later page animates many strokes.
@@ -34,7 +34,7 @@ Things parked on purpose. Each says when it should be done. Remove a line when i
 ## Next motion story
 Unbuilt pieces of ADR 0003. Each is its own module, and each keeps the shared rule that the static HTML and first render are the finished state (ADR 0023):
 - **Crosshair cursor.** An overlay with a live x/y readout; the normal cursor is kept. Fine pointer only, off under reduced motion.
-- **Tagline word swap.** Cycles only the three stack names already in the tagline (no new words). Stops under reduced motion; the static tagline is the finished state.
+- **Tagline word swap.** Cycles only the three stack names already in the tagline (no new words). Stops under reduced motion; the static tagline is the finished state. (No longer on Home since S9 chunk 5.)
 - **Page transitions.** Probably enter-only, after a spike to see if it works with the static export.
 - **Card corner peel.** Also triggers on focus; none under reduced motion or touch.
 
@@ -71,6 +71,12 @@ Parts 1 and 2 are built: S7 (pick up a project note) and S8 (the About page: the
 - The Programmer/Analyst role at Vertere has no end date, so it shows "Present", and the intro says "currently in" the Sprint Zero Program. Update both when the program ends (`src/data/experience.ts`, `src/data/profile.ts`).
 - The footer year is computed at build time, so it is only as fresh as the last deploy.
 - The margin-note caption in `docs/design.md` is still a placeholder.
+
+## Unused code
+- `KineticHeadline` is no longer used on Home (S9 chunk 5; the headline is now screen-reader-only). Remove it with its tests and the `kinetic-settle` CSS, or reuse it.
+- Also unused on Home after the hero change: `SketchArrow` (and the `sketch-draw` CSS with its test), `ContactLinks` on Home (still used on Contact; its `emailOnly` prop is now unused), and `profile.tagline` (the spec names it, so keep the field or propose a spec change).
+
+- `docs/spec.md` is out of date after S9 chunk 5: its Home hero lines (PointerDepth "headline 4, name tag 8, arrow 12", `KineticHeadline`, `SketchArrow` on Home). The human updates the spec. Suggested wording: "Home: PointerDepthLayer on the code card only (strength 4); KineticHeadline and SketchArrow are not used on Home".
 
 ## Before the next push
 - Run `npm run publish-review` and read the diff of everything that becomes public. The push is the one step that cannot be undone. `public/resume.pdf` appears there only as a binary header and no test can read it: open the published copy and read it once more (the human).

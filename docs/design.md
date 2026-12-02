@@ -62,18 +62,18 @@ The grid lines stay very faint so they never hurt legibility (`A11Y-05`). The gr
 - Mono (annotations, labels, cursor readout): JetBrains Mono (OFL)
 
 ## Home page hero
-A graph-paper page with a huge headline and a hand-drawn arrow pointing at the tagline. Small mono margin notes read like "fig. 1". Project cards sit taped on at slight angles.
+A graph-paper page where one big taped code card (see "Hero code card") opens the page. It holds the name; there is no name tag, no arrow, no tagline and no email on Home (the email is on the Contact page). The headline is the one `h1`, kept in the HTML for screen readers and search but not drawn on screen (`sr-only`); the card carries the first impression. Small mono margin notes read like "fig. 1". Project cards sit taped on at slight angles.
 
 Copy (text approved by the human; never invent facts about the human, see `portfolio-safety.md`). It lives in `src/data/profile.ts` and `src/data/projects.ts`, which are the source of truth:
 - Headline: "I build full-stack apps with Spring Boot and React."
-- Tagline: "Programmer/Analyst · Spring Boot, React and React Three Fiber · Metro Manila"
+- Tagline: "Programmer/Analyst · Spring Boot, React and React Three Fiber · Metro Manila" (data only; not shown on Home since S9 chunk 5)
 - Project cards: the real project titles, thesis first (see `src/data/projects.ts`)
 
 Still a placeholder until the human supplies the text:
 - Margin notes: `TODO(human): fig. 1 caption` (deferred until the human supplies the text)
 
 ## Hero code card
-A taped note under the contact link in the Home hero (`HeroSnippet`, text in `src/data/hero-snippet.ts`, the human's own words). A white `surface` card with a `border-2 border-rule`, `Tape`, a small mono caption "About me, as code" and a `pre` > `code` in mono. Ink on white, with tokens for the kinds: `tomato` keyword, `blueprint` property, `ink` string, `muted` punctuation (all AA on white). Long lines wrap inside the card, so nothing scrolls sideways. Static HTML, no motion, no highlight library. The h1 stays the headline.
+A big taped note, the only visible element of the Home hero (`HeroSnippet`, text in `src/data/hero-snippet.ts`, the human's own words). A white `surface` card with a `border-2 border-rule`, `Tape`, an `aria-label` "About me, as code" (the accessible name only, nothing visible, so nothing extra is copied) and a `pre` > `code` in mono. Ink on white, with tokens for the kinds: `tomato` keyword, `blueprint` property, `ink` string, `muted` punctuation (all AA on white). Long lines wrap inside the card, so nothing scrolls sideways. The mono type steps up with the screen (16.8 px below 640 px, then 18, 23.2, 32.8 and 43.2 px from 640, 768, 1024 and 1280 px: `text-code-sm sm:text-lg md:text-code-md lg:text-code-lg xl:text-code-xl`, the custom steps being theme tokens). The longest line is 42 characters. With a classic 17 px scrollbar counted, at the thinnest point of each step it fits on one line with at least 20 px to spare (text box vs line: 491 vs 454 px at 640, 619 vs 585 at 768, 859 vs 827 at 1024, 1115 vs 1089 at 1280); a test checks this arithmetic. Below 640 px the lines wrap. The card hugs its code (`w-fit max-w-full mx-auto`), so its left and right padding are equal and it stays centred; it takes the full width only on phones. The padding steps up with the type (`p-6`, then `lg:p-8`) and is the same on all four sides. On Home the container is wider than the page column (`PageShell wide`, `max-w-wide`, 90rem) so the type can grow on big screens; the projects sit in an inner `max-w-page-inner` column, so they keep their width. The text is all in the static HTML; after load each character fades in one after another, about 14 ms apart and at most 2.6 seconds in all (`type-in` in `globals.css`, a per-character `--type-delay`, opacity only, so the card never changes size). The cursor stays hidden until the last character has appeared, then blinks for about 5 seconds and hides. CSS only, no timers. Under reduced motion all the text shows at once and there is no cursor. No highlight library. The h1 stays the headline, screen-reader-only.
 
 ## Approved comp decisions (2026-11-08)
 - Page width 1120 px (the `page` container token, 70rem).
@@ -91,7 +91,7 @@ A taped note under the contact link in the Home hero (`HeroSnippet`, text in `sr
 - Home holds the grid (`ProjectGrid`) with every project and its Pick up button.
 
 ## 3D tilt on project cards
-`TiltCard` (`src/components/animations/TiltCard.tsx`) wraps each card. ADR 0003 is partly accepted: `TiltCard`, `ScrollRuler` and `KineticHeadline`; the crosshair cursor, the word swap and scroll-driven drawing are still Proposed. `framer-motion` stays inside `src/components/animations/` (`ST-02`).
+`TiltCard` (`src/components/animations/TiltCard.tsx`) wraps each card. ADR 0003 is partly accepted: `TiltCard`, `ScrollRuler` and `KineticHeadline` (the latter no longer on Home, S9 chunk 5; the component stays unused, see follow-ups); the crosshair cursor, the word swap and scroll-driven drawing are still Proposed. `framer-motion` stays inside `src/components/animations/` (`ST-02`).
 - With a fine pointer, the card tilts toward the pointer in 3D (at most 10 degrees) and its shadow grows with the lift (`Elevation`: one spring drives the lift and the shadow's opacity, so the shadow never switches on in one frame). It settles when the pointer leaves.
 - Keyboard focus on the cover link gives an equivalent lift, and the focus ring stays visible.
 - With reduced motion, or on touch (no fine pointer), the visitor gets the static card with no transform (`A11Y-03`).
@@ -151,9 +151,9 @@ Built (S6, M1 to M5):
 |---|---|
 | 3D tilt on project cards | `TiltCard`, described above. |
 | Scroll progress ruler | `ScrollRuler`: a thin bar at the left edge of Home that fills as you scroll. Decorative (`aria-hidden`). Hidden under reduced motion. |
-| Hero arrow draw | `SketchArrow` with `drawIn` draws on load with a CSS stroke animation (`sketch-draw` in `globals.css`). |
-| Headline settle | `KineticHeadline`: the letters settle into place with a CSS animation (`kinetic-settle`). The full sentence stays in the page for screen readers. |
-| Pointer depth on the hero | `PointerDepthField` with `PointerDepthLayer`: the headline drifts 4 px, the name tag 8 px and the arrow 12 px with the pointer. Translate only. |
+| Hero arrow draw | `SketchArrow` with `drawIn` draws on load with a CSS stroke animation (`sketch-draw` in `globals.css`). No longer on Home (S9 chunk 5); the component stays unused, see follow-ups. |
+| Code card typing | `HeroSnippet` with `typed`: each character fades in by CSS (`type-in`), then a cursor blinks and hides. Reduced motion shows all text at once. |
+| Pointer depth on the hero | `PointerDepthField` with `PointerDepthLayer`: Home has one layer, the code card, drifting 4 px with the pointer. Translate only. |
 
 Built (S7, physical interactions part 1; described under "Pick up a project note" above):
 | Piece | What it does |
@@ -181,17 +181,17 @@ Not built yet (see "Next motion story" in `docs/follow-ups.md`):
 | Piece | Plan |
 |---|---|
 | Crosshair cursor | An overlay with a live x/y readout; the normal cursor is kept. |
-| Tagline word swap | Cycles only the three stack names already in the tagline. |
+| Tagline word swap | Cycles only the three stack names already in the tagline. No longer applies on Home, which shows no tagline (S9 chunk 5). |
 | Page transitions | Probably enter-only, decided after a spike. |
 | Card corner peel | Not started. |
 | Scroll-driven draw | A `framer-motion` wrapper for later sketches. |
 
-All `framer-motion` code lives in wrappers under `src/components/animations/` (`ST-02`); the arrow draw and the headline settle are plain CSS.
+All `framer-motion` code lives in wrappers under `src/components/animations/` (`ST-02`); the code card typing is plain CSS (the arrow draw and the headline settle are plain CSS too, but no longer on Home, S9 chunk 5).
 
 ## Fallbacks
 | Situation | Behaviour |
 |---|---|
-| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the arrow is fully drawn, the headline is in place, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. The Experience folder starts open, and its toggle and Bring forward work at once with no motion. Skills stickers do not lift, peel or turn, and the note still appears. The résumé sheet stays in the pocket and the dialog opens and closes at once. |
+| `prefers-reduced-motion` (`A11Y-03`) | The finished static state: the card shows all its text at once with no cursor, the ruler is hidden, there is no tilt and no depth drift. Pick up still opens the overlay, instantly and with no flight. The Experience folder starts open, and its toggle and Bring forward work at once with no motion. Skills stickers do not lift, peel or turn, and the note still appears. The résumé sheet stays in the pocket and the dialog opens and closes at once. |
 | Touch device or no fine pointer | The static hero and static cards: no tilt, no depth effect, no shadow change. The scroll ruler stays. Pick up still works. |
 | Keyboard focus (`A11Y-02`) | Every hover effect also triggers on focus, with a visible focus ring, except the pointer depth effect and the Skills stickers' hover lift. Those are decorative: they carry no information and no action, so a keyboard visitor loses nothing. A sticker is operated with Enter or Space, its focus ring is the cue, and its note and chosen look still show. |
 
