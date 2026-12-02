@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { heroSnippet, type SnippetKind, type SnippetLine } from '@/data/hero-snippet';
+import { heroSnippet, typingEndMs, typingStepMs, type SnippetKind, type SnippetLine } from '@/data/hero-snippet';
 import { Tape } from './Tape';
 
 interface HeroSnippetProps {
@@ -17,19 +17,12 @@ const kindClass: Record<SnippetKind, string> = {
   plain: 'text-ink',
 };
 
-const MAX_DELAY_MS = 2600;
-const STEP_MS = 14;
-
 // The lines wrap inside the card instead of scrolling, so the pre needs no focus stop.
 export function HeroSnippet({ lines = heroSnippet, className = '', typed = false, large = false }: HeroSnippetProps) {
   if (lines.length === 0) return null;
 
-  const visible = lines.reduce(
-    (sum, line) => sum + line.reduce((n, segment) => n + segment.text.replace(/\s/g, '').length, 0),
-    0,
-  );
-  const step = Math.min(STEP_MS, MAX_DELAY_MS / Math.max(visible, 1));
-  const cursorDelay = Math.round(Math.max(visible - 1, 0) * step);
+  const step = typingStepMs(lines);
+  const cursorDelay = typingEndMs(lines);
   let typedCount = 0;
 
   const typeText = (text: string) =>

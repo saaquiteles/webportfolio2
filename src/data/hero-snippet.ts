@@ -51,3 +51,21 @@ export const heroSnippet: SnippetLine[] = [
   ],
   [{ kind: 'punctuation', text: '};' }],
 ];
+
+const MAX_DELAY_MS = 2600;
+const STEP_MS = 14;
+
+function typedCount(lines: SnippetLine[]): number {
+  return lines.reduce(
+    (sum, line) => sum + line.reduce((n, segment) => n + segment.text.replace(/\s/g, '').length, 0),
+    0,
+  );
+}
+
+export function typingStepMs(lines: SnippetLine[]): number {
+  return Math.min(STEP_MS, MAX_DELAY_MS / Math.max(typedCount(lines), 1));
+}
+
+export function typingEndMs(lines: SnippetLine[]): number {
+  return Math.round(Math.max(typedCount(lines) - 1, 0) * typingStepMs(lines));
+}

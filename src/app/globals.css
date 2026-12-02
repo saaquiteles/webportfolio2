@@ -165,4 +165,19 @@
     opacity: 0;
     animation: cursor-blink 0.8s steps(1, end) var(--cursor-delay) 6 forwards;
   }
+
+  @keyframes run-reveal {
+    from {
+      visibility: hidden;
+      opacity: 0;
+    }
+    to {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  [data-run] {
+    animation: run-reveal 0.3s ease-out var(--run-delay) both;
+  }
 }

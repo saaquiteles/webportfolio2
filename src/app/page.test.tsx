@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import Home from './page';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
+import { heroSnippet, typingEndMs } from '@/data/hero-snippet';
 
 describe('Home page', () => {
   afterEach(() => {
@@ -146,5 +147,28 @@ describe('Home page', () => {
     const html = renderToString(<Home />);
     expect(html).not.toMatch(/style="[^"]*translate/);
     expect(html).not.toMatch(/style="[^"]*transform:(?!none)/);
+  });
+
+  it('shows the run-about link in the hero after the card, still with one h1', () => {
+    const { container } = render(<Home />);
+    const link = screen.getByRole('link', { name: 'developer.about(), opens the About page' });
+    const figure = screen.getByRole('figure', { name: 'About me, as code' });
+
+    expect(link).toHaveAttribute('href', '/about');
+    expect(container.querySelector('section')).toContainElement(link);
+    expect(figure.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('has the run-about link in the server HTML, revealed when the typing ends', () => {
+    const html = renderToString(<Home />);
+    const link = html.match(/<a[^>]*data-run[^>]*>/)?.[0] ?? '';
+    const cursor = html.match(/<span[^>]*data-cursor[^>]*>/)?.[0] ?? '';
+    const end = `${typingEndMs(heroSnippet)}ms`;
+
+    expect(link).toContain('href="/about"');
+    expect(link).toContain(`--run-delay:${end}`);
+    expect(cursor).toContain(`--cursor-delay:${end}`);
+    expect(typingEndMs(heroSnippet)).toBeGreaterThan(0);
   });
 });
