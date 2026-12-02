@@ -58,7 +58,7 @@ export function TiltCard({ children }: TiltCardProps) {
   return (
     <motion.div
       ref={cardRef}
-      className="relative"
+      className="relative h-full"
       style={active ? { x: room.x, y: room.y, rotateX, rotateY, scale, transformPerspective: 1000 } : undefined}
       onPointerMove={active ? handlePointerMove : undefined}
       onPointerLeave={active ? settle : undefined}

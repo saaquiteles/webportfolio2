@@ -52,7 +52,7 @@ export function PickupButton({ project }: PickupButtonProps) {
       aria-haspopup="dialog"
       aria-label={`Pick up ${project.title}`}
       onClick={(event) => board?.open(project, event.currentTarget)}
-      className="self-start border-2 border-ink px-3 py-1 font-mono text-sm"
+      className="mt-auto self-start border-2 border-ink px-3 py-1 font-mono text-sm"
     >
       Pick up
     </button>

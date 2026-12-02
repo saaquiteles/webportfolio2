@@ -222,6 +222,18 @@ describe('ProjectGrid', () => {
     });
   });
 
+  it('lets every card fill its grid row, so cards in a row are the same height, and keeps Pick up at the bottom', () => {
+    render(<ProjectGrid projects={projects} pickup />);
+
+    for (const article of screen.getAllByRole('article')) {
+      const tilt = article.parentElement as HTMLElement;
+      expect(article).toHaveClass('h-full');
+      expect(tilt).toHaveClass('h-full');
+      expect(tilt.parentElement?.tagName).toBe('LI');
+      expect(article.querySelector('button')).toHaveClass('mt-auto');
+    }
+  });
+
   it('shows a single project as one card', () => {
     render(<ProjectGrid projects={[projects[0]]} />);
 
