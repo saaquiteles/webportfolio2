@@ -117,12 +117,33 @@ describe('ProjectGrid with pickup', () => {
     expect(button).toHaveFocus();
   });
 
+  it('shows a live demo link in the overlay for a project that has one', () => {
+    const demo = { ...cardGame, links: { live: 'https://example.org/demo/' } };
+    render(<ProjectGrid projects={[demo]} pickup />);
+    pickUp(demo.title);
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('link', { name: `${demo.title} live demo` })).toHaveAttribute(
+      'href',
+      'https://example.org/demo/',
+    );
+  });
+
+  it('links the 3D card game to its live demo', () => {
+    render(<ProjectGrid projects={projects} pickup />);
+    pickUp(cardGame.title);
+
+    expect(
+      within(screen.getByRole('dialog')).getByRole('link', { name: `${cardGame.title} live demo` }),
+    ).toHaveAttribute('href', 'https://saaquiteles.github.io/baccarat/');
+  });
+
   it('shows no empty link row for a project without links', () => {
     render(<ProjectGrid projects={[{ ...cardGame, links: undefined }]} pickup />);
     pickUp(cardGame.title);
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).queryByRole('link', { name: /repository|paper/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('link', { name: /repository|paper|live demo/ })).not.toBeInTheDocument();
     expect(within(dialog).getAllByRole('link')).toHaveLength(1);
   });
 

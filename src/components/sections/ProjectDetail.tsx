@@ -26,8 +26,13 @@ export function ProjectDetail({ project, titleId }: ProjectDetailProps) {
           </li>
         ))}
       </ul>
-      {(links?.repo || links?.paper) && (
+      {(links?.live || links?.repo || links?.paper) && (
         <div className="flex flex-wrap gap-4">
+          {links?.live && (
+            <a href={links.live} aria-label={`${title} live demo`}>
+              Live demo
+            </a>
+          )}
           {links?.repo && (
             <a href={links.repo} aria-label={`${title} repository`}>
               Repository
