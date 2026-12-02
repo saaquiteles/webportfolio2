@@ -1,19 +1,21 @@
 import { NavLink } from './NavLink';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/', label: 'Home', tilt: '-rotate-2' },
+  { href: '/about/', label: 'About', tilt: 'rotate-1' },
+  { href: '/contact/', label: 'Contact', tilt: '-rotate-1' },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="border-b-2 border-ink bg-paper">
-      <nav aria-label="Main" className="mx-auto max-w-page px-4 py-2 sm:px-10">
-        <ul className="flex justify-between sm:justify-start sm:gap-7">
-          {NAV_LINKS.map(({ href, label }) => (
+    <header>
+      <nav aria-label="Main" className="mx-auto max-w-page px-4 pt-6 pb-2 sm:px-10">
+        <ul className="flex items-center justify-center gap-4 sm:gap-8">
+          {NAV_LINKS.map(({ href, label, tilt }) => (
             <li key={href}>
-              <NavLink href={href}>{label}</NavLink>
+              <NavLink href={href} tilt={tilt}>
+                {label}
+              </NavLink>
             </li>
           ))}
         </ul>
