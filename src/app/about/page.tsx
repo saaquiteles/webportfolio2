@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ExperienceFolder } from '@/components/animations/ExperienceFolder';
 import { ResumePocket } from '@/components/animations/ResumePocket';
 import { PageShell } from '@/components/global/PageShell';
+import { AboutEcho } from '@/components/sections/AboutEcho';
 import { EducationList } from '@/components/sections/EducationList';
 import { ProfilePhoto } from '@/components/sections/ProfilePhoto';
 import { HighlightList } from '@/components/sections/HighlightList';
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: 'About' };
 export default function About() {
   return (
     <PageShell>
+      <AboutEcho />
       <h1>About</h1>
       <ProfilePhoto photo={profile.photo} />
       <p>{profile.intro}</p>

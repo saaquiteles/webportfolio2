@@ -140,6 +140,9 @@ On About, last, an `h2` "Résumé" holds a manila back-cover pocket with the top
 ## About photo
 The profile photo is a taped print: a `surface` frame with `border-2`, a slight `rotate-1` and tape on top. The file and its alt text are the ones the human approved.
 
+## About echo card
+A small taped card at the very top of About, above the `h1`, that shows the one command line `> developer.about()` in mono type with the hero code colours (prompt and punctuation `muted`, `developer` `ink`, `about` `blueprint`). It is text in the HTML, not a heading, adds no landmark, and is hidden from assistive technology (`aria-hidden`) because it only echoes the command on Home; the page title is the `h1`. It is the landing piece for the Home to About transition planned in ADR 0032 (chunk 3); `data-echo` is the stable hook for it. Static for now: no motion.
+
 ## Case-study body (MDX map)
 `MdxContent` passes a `components` map to the compiled MDX (`src/components/sections/MdxContent.tsx`), so case studies are styled with token classes and standard utilities, not hand-written CSS: `h2` gets a tomato top rule, lists get bullets or numbers with spacing, links are blueprint and underlined. The body is capped at `max-w-prose`.
 

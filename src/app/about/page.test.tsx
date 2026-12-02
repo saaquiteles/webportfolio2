@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
 import { render, screen } from '@testing-library/react';
 import About, { metadata } from './page';
 import { profile } from '@/data/profile';
@@ -20,6 +21,17 @@ describe('About page', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('About');
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Experience' })).toBeInTheDocument();
+  });
+
+  it('shows the echo card above the heading, in the server HTML too', () => {
+    const { container } = render(<About />);
+
+    const echo = container.querySelector('[data-echo]') as HTMLElement;
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(echo).toHaveTextContent('> developer.about()');
+    expect(echo.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(renderToString(<About />).replace(/<[^>]*>/g, '')).toContain('&gt; developer.about()');
   });
 
   it('shows the intro and both roles', () => {
