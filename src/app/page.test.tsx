@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { hydrateRoot } from 'react-dom/client';
+import { SiteHeader } from '@/components/global/SiteHeader';
 import Home from './page';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 import { heroSnippet, typingEndMs } from '@/data/hero-snippet';
+
+const router = vi.hoisted(() => ({ pathname: '/' as string | null }));
+vi.mock('next/navigation', () => ({ usePathname: () => router.pathname }));
 
 describe('Home page', () => {
   afterEach(() => {
@@ -150,38 +154,51 @@ describe('Home page', () => {
     expect(html).not.toMatch(/style="[^"]*transform:(?!none)/);
   });
 
-  it('shows the run-about link in the hero after the card, still with one h1', () => {
+  it('has no developer.about() link or text under the card, in the browser tree or the server HTML', () => {
     const { container } = render(<Home />);
-    const link = screen.getByRole('link', { name: 'developer.about(), opens the About page' });
-    const figure = screen.getByRole('figure', { name: 'About me, as code' });
 
-    expect(link).toHaveAttribute('href', '/about');
-    expect(container.querySelector('section')).toContainElement(link);
-    expect(figure.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(container.textContent).not.toContain('developer.about()');
+    expect(screen.queryByRole('link', { name: /developer\.about/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('figure').closest('section')?.querySelector('a')).toBeNull();
+    expect(container.querySelector('[data-run]')).toBeNull();
+    const html = renderToString(<Home />);
+    expect(html).not.toContain('developer.about()');
+    expect(html).not.toContain('data-run');
   });
 
-  it('has the run-about link in the server HTML, revealed when the typing ends', () => {
-    const html = renderToString(<Home />);
-    const link = html.match(/<a[^>]*data-run[^>]*>/)?.[0] ?? '';
-    const cursor = html.match(/<span[^>]*data-cursor[^>]*>/)?.[0] ?? '';
-    const end = `${typingEndMs(heroSnippet)}ms`;
+  it('starts the cursor blink when the typing ends', () => {
+    const cursor = renderToString(<Home />).match(/<span[^>]*data-cursor[^>]*>/)?.[0] ?? '';
 
-    expect(link).toContain('href="/about"');
-    expect(link).toContain(`--run-delay:${end}`);
-    expect(cursor).toContain(`--cursor-delay:${end}`);
+    expect(cursor).toContain(`--cursor-delay:${typingEndMs(heroSnippet)}ms`);
     expect(typingEndMs(heroSnippet)).toBeGreaterThan(0);
   });
 
-  it('wraps the hero card in the tilt wrapper and keeps the run-about link outside it', () => {
+  it('keeps the three notes in the row on /, with only Home current and About a normal link', () => {
+    router.pathname = '/';
+    render(
+      <>
+        <SiteHeader />
+        <Home />
+      </>,
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(['Home', 'About', 'Contact']);
+    expect(links.filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent)).toEqual([
+      'Home',
+    ]);
+    expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(nav.querySelector('[aria-hidden="true"].invisible')).toBeNull();
+  });
+
+  it('wraps the hero card in the tilt wrapper', () => {
     render(<Home />);
     const figure = screen.getByRole('figure', { name: 'About me, as code' });
-    const link = screen.getByRole('link', { name: 'developer.about(), opens the About page' });
     const wrapper = figure.parentElement as HTMLElement;
 
     expect(wrapper).toHaveClass('relative', 'h-full', 'mx-auto', 'w-fit', 'max-w-full');
     expect(wrapper.querySelector('[aria-hidden="true"].shadow-2xl')).not.toBeNull();
-    expect(wrapper).not.toContainElement(link);
   });
 
   it('keeps the card markup in the server HTML', () => {
@@ -192,12 +209,11 @@ describe('Home page', () => {
     expect(html).toContain('data-cursor');
   });
 
-  it('adds no wrapper around the hero card for the transition: the figure is the direct child of the tilt wrapper', () => {
+  it('has the figure as the direct child of the tilt wrapper and nothing after the card in the hero', () => {
     const html = renderToString(<Home />);
 
-    expect(html).toMatch(/<figure aria-label="About me, as code"/);
     expect(html).toMatch(/<\/div><figure aria-label="About me, as code" class="relative border-2/);
-    expect(html).toContain('</figure></div><a data-run="true"');
+    expect(html).toContain('</figure></div></section>');
   });
 
   it('keeps the same hero card nodes when Home hydrates on a fine pointer', async () => {

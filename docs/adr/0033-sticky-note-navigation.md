@@ -24,3 +24,6 @@ The notes already match the look and the motion language of the pick up and the 
 - Back, Forward, Firefox and Safari get no fall. The fall needs the human's browser check.
 - ADR 0020 stays true: `NavLink` is reused. This ADR does not edit it.
 - Contact will get a connector like `developer.about()` in a later story.
+
+## Update 2026-12-02 (ADR 0034)
+- The fall of the clicked note (this ADR's proposal and the first plan for chunk 2) was replaced by ADR 0034: the About note travels from the row to the About heading, and the About slot in the row stays empty on that page. The notes as navigation, the active-page mark, the sizes and the plain navigations in this ADR stay.

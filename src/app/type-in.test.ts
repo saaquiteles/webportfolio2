@@ -49,25 +49,3 @@ describe('the code card typing reveal in globals.css', () => {
     expect(outside).not.toMatch(/type-in|data-typed|data-cursor|cursor-blink|type-delay/);
   });
 });
-
-describe('the run-about control reveal in globals.css', () => {
-  const rule = motionSafe.match(/\[data-run\]\s*\{([^}]*)\}/)?.[1] ?? '';
-  const keyframes = motionSafe.match(/@keyframes\s+run-reveal\s*\{[^]*?\}\s*\}/)?.[0] ?? '';
-
-  it('has the keyframes inside the no-preference block, animating visibility and opacity', () => {
-    expect(keyframes).toMatch(/visibility:\s*hidden/);
-    expect(keyframes).toMatch(/visibility:\s*visible/);
-    expect(keyframes).toMatch(/opacity:\s*0/);
-    expect(keyframes).toMatch(/opacity:\s*1/);
-  });
-
-  it('starts after --run-delay and holds the hidden state until then', () => {
-    expect(rule).toMatch(/animation:[^;]*run-reveal/);
-    expect(rule).toMatch(/animation:[^;]*var\(--run-delay\)/);
-    expect(rule).toMatch(/animation:[^;]*\bboth\b/);
-  });
-
-  it('puts nothing of it outside that block, so the link shows at once without motion', () => {
-    expect(outside).not.toMatch(/data-run|run-reveal|run-delay/);
-  });
-});

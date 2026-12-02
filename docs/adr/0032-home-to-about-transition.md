@@ -28,3 +28,6 @@ A real link keeps the static HTML complete and works without JavaScript. Limitin
 - The browser pairs the old and new element by the same name, so the Home card and the About card carry ONE name, `hero-card`, not two (the line above names two). No flag in `next.config.mjs` was needed: Next 16.4.6 supports view transitions with no configuration and `next/link` has a `transitionTypes` prop.
 - Only the navigation started by this link runs the morph, through the transition type `run-about`; every other navigation, including the header links, Back and Forward, stays plain.
 - Focus moves to the About heading only when this link started the navigation, through a short-lived marker in `sessionStorage`.
+
+## Update 2026-12-02 (ADR 0034)
+- The card morph and the `developer.about()` link described here were replaced by ADR 0034 (the About note travels from the row to its heading). The link, the card and the morph were removed in S11 chunk 2. The focus marker and the view-transition CSS pattern from this ADR are kept and reused.

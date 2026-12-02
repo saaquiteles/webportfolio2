@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { ArrivalFocus } from '@/components/animations/ArrivalFocus';
-import { HeroCardTransition } from '@/components/animations/HeroCardTransition';
 import { ExperienceFolder } from '@/components/animations/ExperienceFolder';
 import { ResumePocket } from '@/components/animations/ResumePocket';
 import { PageShell } from '@/components/global/PageShell';
-import { AboutEcho } from '@/components/sections/AboutEcho';
 import { EducationList } from '@/components/sections/EducationList';
+import { PageNote } from '@/components/sections/PageNote';
 import { ProfilePhoto } from '@/components/sections/ProfilePhoto';
 import { HighlightList } from '@/components/sections/HighlightList';
 import { SkillsSection } from '@/components/sections/SkillsSection';
@@ -18,10 +17,7 @@ export default function About() {
   return (
     <PageShell>
       <ArrivalFocus />
-      <HeroCardTransition>
-        <AboutEcho />
-      </HeroCardTransition>
-      <h1>About</h1>
+      <PageNote className="mb-6">About</PageNote>
       <ProfilePhoto photo={profile.photo} />
       <p>{profile.intro}</p>
       <h2>Experience</h2>
