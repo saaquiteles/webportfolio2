@@ -54,7 +54,7 @@ Module loop (full flow):
 -> optional /teach <module-or-topic>
 -> end of the story: /review whole <area>, then /retro
 ```
-When the context is getting full (the status line says "compact soon") or at a story boundary, first update the plan's Status block, then the human runs /clear or /compact. Before the first push the human reads `npm run publish-review` (the diff of all public text) and `docs/follow-ups.md`.
+When the context is getting full (the status line says "compact soon") or at a story boundary, first update the plan's Status block, then the human runs /clear or /compact. Before the first push the human reads `npm run publish-review` (the diff of all public text). `docs/follow-ups.md` is private (git-ignored, human-only); it is not published.
 
 Never skipped by the agent: human approval, a test first (or the alternative check approved in the plan), the full check, a review, every guardrail. `/teach` is optional. The human may shorten the learning steps after a `/retro`; the guardrails and approvals stay.
 

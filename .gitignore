@@ -41,3 +41,6 @@ Thumbs.db
 
 # the design hook keeps a per-machine findings cache; its config.json (the ignore decisions) is tracked
 /.impeccable/hook.cache.json
+
+# the human's private notes on what to do later: not published (kept at this path so the workflow files still find it)
+/docs/follow-ups.md
